@@ -22,11 +22,10 @@
     return `<svg viewBox="-60 0 420 300" role="img" aria-label="Character analysis chart">${rings}${axes}<polygon class="rv" points="${val}"/>${labels}</svg>`;
   }
 
-  function render(t, S, { esc, pad }, { redact }) {
+  function render(t, S, { esc, pad }, { redact, vtag, sound }) {
     const c = t.character, im = t.images || {}, nm = t.name.join(' ');
     let n = 0;
     const L = (txt) => `<p class="mono kick">${esc(t.sec)} ${pad(++n)} // ${esc(txt)}</p>`;
-    const sound = (id) => `<button type="button" class="t2-sound mono" data-vid="${id}" aria-pressed="false">♪ Sound off</button>`;
     const bg = (src, x, y, z) => `background-image:url('${esc(src)}');background-position:${x}% ${y}%;background-size:${z}%`;
     let ch = 0;
 
@@ -53,14 +52,14 @@
       <div class="mg-panels">
         <div class="mg-p p-title">
           <p class="mono kick">${esc(c.kicker)}</p>
-          <h1><span class="mg-giant${im.title ? ' fill' : ''}"${im.title ? ` style="--fill:url('${esc(im.title)}')"` : ''}>${esc(c.giant)}</span><span class="mg-name">${esc(nm)}</span></h1>
+          <h1><span class="mg-giant${im.title ? ' fill' : ''}" style="--len:${c.giant.length}${im.title ? `;--fill:url('${esc(im.title)}')` : ''}">${esc(c.giant)}</span><span class="mg-name">${esc(nm)}</span></h1>
           <p class="tag">${esc(t.tagline)}</p>
         </div>
         <div class="mg-p p-hero">
-          ${im.heroVideo ? `<video id="vid-hero" class="t2-autovid" src="${esc(im.heroVideo.src)}" autoplay muted loop playsinline preload="auto"></video><div class="mg-tone"></div>${sound('vid-hero')}` : `<img src="${esc(im.hero)}" alt="">`}
+          ${im.heroVideo ? `${vtag('vid-hero', im.heroVideo, 'auto')}<div class="mg-tone"></div>${sound('vid-hero')}` : `<img src="${esc(im.hero)}" alt="" fetchpriority="high">`}
           <span class="mg-chip mono">Ch. 00 · ${esc(S.event.dates)}</span>
         </div>
-        <figure class="mg-p p-fig t2-figure" id="figure"><img src="${esc(im.hero)}" alt="${esc(t.label)} key art" style="object-position:${esc(im.heroPos || '50% 50%')}"></figure>
+        <figure class="mg-p p-fig t2-figure" id="figure"><img src="${esc(im.hero)}" alt="${esc(t.label)} key art" decoding="async" style="object-position:${esc(im.heroPos || '50% 50%')}"></figure>
         <div class="mg-p p-copy">
           <p class="t2-heavy">${c.heavy.map((w) => `<span>${esc(w)}</span>`).join('')}</p>
           <p class="t2-text">${esc(c.manifesto)}</p>
@@ -71,7 +70,7 @@
           <div class="ctas"><a class="btn" href="#register">${esc(c.brief)}</a><a class="btn alt" href="#dossier">Read the file</a></div>
         </div>
         <div class="mg-p p-quote">
-          ${im.panelVideo ? `<video id="vid-panel" class="t2-autovid" src="${esc(im.panelVideo)}" autoplay muted loop playsinline preload="metadata"></video>` : ''}
+          ${im.panelVideo ? vtag('vid-panel', im.panelVideo) : ''}
           <span class="mg-qjp">${esc(c.quoteJp)}</span><span class="mg-qen">${esc(c.quoteEn)}<small class="mono">${esc(c.briefText)}</small></span>
         </div>
       </div>
@@ -80,7 +79,7 @@
     <section class="t2term g" aria-label="Terminal">
       <form class="in" id="term" autocomplete="off">
         <label for="term-in" class="mono">${esc(t.id)}@hq:~$</label>
-        <input id="term-in" placeholder="${esc(c.termPrompt)}" spellcheck="false" autocapitalize="off">
+        <input id="term-in" placeholder="${esc(c.termPrompt)}" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send">
         <output id="term-out" class="mono" aria-live="polite">Type <b>help</b>. Some orders are not listed.</output>
       </form>
     </section>
@@ -117,7 +116,7 @@
     ${im.video ? `
     <section class="mg-opening" id="transmission" aria-label="${esc(im.video.label)}">
       <figure class="mg-letter">
-        <video id="vid-tx" class="t2-autovid" src="${esc(im.video.src)}" autoplay muted loop playsinline preload="metadata"></video>
+        ${vtag('vid-tx', im.video)}
         <figcaption class="g"><span class="mono">▶ Opening · ${esc(im.video.label)}</span>${sound('vid-tx')}</figcaption>
       </figure>
     </section>` : ''}
@@ -161,7 +160,7 @@
         </ol>
         <form class="t2-cipher" id="cipher" autocomplete="off">
           <label for="cipher-in">${esc(c.cipherPrompt)}</label>
-          <div><input id="cipher-in" spellcheck="false" autocapitalize="characters" placeholder="Your answer"><button class="btn" type="submit">Submit</button></div>
+          <div><input id="cipher-in" spellcheck="false" autocapitalize="characters" autocorrect="off" enterkeyhint="done" placeholder="Your answer"><button class="btn" type="submit">Submit</button></div>
           <output id="cipher-out" aria-live="polite"></output>
         </form>
         <div class="t2-reward" id="reward" hidden><p class="mono kick">Reward unlocked</p><b class="disp" id="reward-code"></b><p>${esc(c.reward)}</p></div>

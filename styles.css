@@ -668,3 +668,81 @@ html[data-theme=aot] .fx-eyes .p-fig img{filter:sepia(.4) saturate(1.6) hue-rota
   .band div,.art .spin,.caret,.t2-bgfx::after,.t2-strings i,.t2-swarm i,.t2-banner,.fx-scan::before,.fx-legion::after,.fx-lift .t2hero{animation:none}
   body{transition:none}
 }
+
+/* =====================================================================
+   ANDROID / PHONE OPTIMISATION
+   html.is-touch  finger input      html.lite  ≤4 GB RAM / ≤4 cores / Data Saver
+   html.save-data Data Saver on     body.kb    on-screen keyboard open
+   ===================================================================== */
+
+/* touch basics: no grey tap flash, no double-tap zoom delay */
+html{-webkit-tap-highlight-color:transparent}
+a,button,input,select,summary,label,.t2-figure{touch-action:manipulation}
+
+/* 48px tap targets (Android guideline) */
+.tbar .arw{width:48px;height:48px}
+.tbar .type{min-height:40px}
+.burger{width:48px;height:48px}
+.l-type2 .sigil{width:44px;height:44px}
+.t2-sound{min-height:40px;padding:10px 14px}
+.picker button,.tabs button,.game button,.seg label{min-height:48px}
+summary{min-height:48px;align-items:center}
+.nav.open .links a{min-height:48px;display:flex;align-items:center}
+
+/* hover effects only where a mouse exists; press feedback for fingers */
+@media (hover:none){
+  .btn:hover{transform:none;filter:none}
+  .t2-unit:hover{transform:none;border-color:var(--line)}
+  .mg-ro:hover{transform:none;box-shadow:none}
+  .t2-archive figure:hover img,.mg-collage figure:hover img{transform:none}
+  .t2-archive img{filter:none}
+  .btn:active,.picker button:active,.t2-unit:active,.mg-ro:active{transform:scale(.97)}
+}
+
+/* sideways scrollers must not trigger Android's back-swipe */
+.picker,.t2-archive,.t2-code,.chips{overscroll-behavior-x:contain}
+
+/* skip rendering sections until they are near the screen */
+.sec{content-visibility:auto;contain-intrinsic-size:auto 900px}
+
+/* address-bar-safe heights (svh = height with Chrome's toolbar visible) */
+.t2-figure svg{max-height:72svh}
+.t2-video{max-height:78svh}
+.mg-letter{max-height:78svh}
+.mg-spine{height:calc(100svh - 64px)}
+
+/* giant titles always fit the screen width (no clipping on 360px phones) */
+.t2-stage{container-type:inline-size}
+.t2hero .t2-giant{font-size:min(226px,calc(128cqi / var(--len,8)))}
+.p-title{container-type:inline-size}
+.mg-giant{font-size:min(124px,calc(118cqi / var(--len,7)))}
+
+/* keyboard open: get the floating bar and toast out of the way */
+body.kb .tbar{transform:translate(-50%,calc(100% + 40px));opacity:0;pointer-events:none}
+.tbar{transition:transform .2s,opacity .2s}
+body.kb .t2toast{bottom:12px}
+
+/* small screens: drop the per-frame blur on video and slow the grain */
+@media (max-width:760px){
+  .t2-bgvid video{filter:grayscale(.55) sepia(.35) hue-rotate(48deg) saturate(1.35) contrast(1.2) brightness(.5);transform:none}
+  .t2-bgfx::after{animation-duration:1.8s;animation-timing-function:steps(3)}
+  .t2-figure{filter:none}
+  .sec{padding-block:64px}
+  .sec-head{margin-bottom:28px}
+}
+@media (max-width:400px){
+  .tbar .sw{display:none}
+  .tbar .cur{padding:8px 6px}
+}
+
+/* lite mode: low-RAM Android phones and Data Saver */
+html.lite .nav,html.lite .tbar,html.lite .t2-sound,html.lite .t2-next,html.lite .t4-tile{backdrop-filter:none;-webkit-backdrop-filter:none}
+html.lite .nav{background:var(--bg2)}
+html.lite .t2-bgvid video{filter:none;opacity:.38}
+html.lite .t2-bgfx{background:color-mix(in srgb,#1f3b2d 45%,transparent)}
+html.lite .t2-bgfx::after{animation:none;mix-blend-mode:normal;opacity:.12}
+html.lite .t2-figure,html.lite .t2-figure.photo img{filter:none}
+html.lite .t2-flames{filter:none;mix-blend-mode:normal;opacity:.75}
+html.lite .fx-legion::after{animation:none}
+html.lite .t2-flash svg{filter:none}
+html.lite .band div{animation-duration:48s}

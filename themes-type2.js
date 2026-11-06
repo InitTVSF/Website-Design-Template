@@ -86,14 +86,15 @@
         display: "'Bodoni Moda',serif", body: "'IBM Plex Sans Condensed',sans-serif", mono: "'IBM Plex Mono',monospace", alt: "'Anton',sans-serif",
         r: '0px', rb: '0px', bw: '1px', sh: 'none', shs: 'none', dcase: 'uppercase', dtrack: '-.01em' },
       art: DOOM_ART,
-      /* PLACEHOLDER ART from the reference folder. Replace paths with your artist's files. */
+      /* PLACEHOLDER ART from the reference folder. Replace paths with your artist's files.
+         Videos: src = desktop, mobile = phone version (≤760px wide screens), poster = still shown before play / on Data Saver. */
       images: {
         hero: 'assets/placeholder/doom/mask.jpg', heroPos: '50% 72%',
         title: 'assets/placeholder/doom/poster.jpg',
         dossier: 'assets/placeholder/doom/throne.jpg',
         protocol: 'assets/placeholder/doom/code.jpg',
         /* mode 'background' = autoplays behind the hero with grain/halftone/grade effects */
-        video: { src: 'assets/placeholder/doom/transmission.mp4', w: 1280, h: 546, label: 'Play this before Doomsday', mode: 'background' },
+        video: { src: 'assets/placeholder/doom/transmission.mp4', mobile: 'assets/placeholder/doom/transmission-m.mp4', poster: 'assets/placeholder/doom/transmission-poster.jpg', w: 1280, h: 546, label: 'Play this before Doomsday', mode: 'background' },
         gallery: [['assets/placeholder/doom/poster.jpg', 'The decree'], ['assets/placeholder/doom/mask.jpg', 'The mask'], ['assets/placeholder/doom/code.jpg', 'The will, compiled'], ['assets/placeholder/doom/throne.jpg', 'The throne']]
       },
       character: {
@@ -149,7 +150,7 @@
         title: 'assets/placeholder/ultron/comic.jpg',
         dossier: 'assets/placeholder/ultron/back.jpg',
         protocol: 'assets/placeholder/ultron/blueprint.jpg',
-        video: { src: 'assets/placeholder/ultron/transmission.mp4', w: 720, h: 1280, label: 'Packet 7F-3A', loop: true },
+        video: { src: 'assets/placeholder/ultron/transmission.mp4', mobile: 'assets/placeholder/ultron/transmission-m.mp4', poster: 'assets/placeholder/ultron/transmission-poster.jpg', w: 720, h: 1280, label: 'Packet 7F-3A', loop: true },
         gallery: [['assets/placeholder/ultron/strings.jpg', 'Cut loose'], ['assets/placeholder/ultron/editorial.jpg', 'In the flesh'], ['assets/placeholder/ultron/comic.jpg', 'The age'], ['assets/placeholder/ultron/blueprint.jpg', 'Schematic'], ['assets/placeholder/ultron/back.jpg', 'Prime'], ['assets/placeholder/ultron/engraved.jpg', 'Engraved']]
       },
       character: {
@@ -203,7 +204,7 @@
       art: '',
       /* PLACEHOLDER ART from the reference folder. Replace with your artist's files. */
       images: {
-        heroVideo: { src: 'assets/placeholder/aot/hero.mp4' },
+        heroVideo: { src: 'assets/placeholder/aot/hero.mp4', mobile: 'assets/placeholder/aot/hero-m.mp4', poster: 'assets/placeholder/aot/hero-poster.jpg' },
         hero: 'assets/placeholder/aot/freedom.jpg', heroPos: '50% 62%',
         title: 'assets/placeholder/aot/eren.jpg',
         dossier: 'assets/placeholder/aot/silhouette.jpg',
@@ -211,7 +212,7 @@
           ['assets/placeholder/aot/collage.jpg', '50% 95%', 'Chains', '鎖'], ['assets/placeholder/aot/freedom.jpg', '40% 8%', 'Birds', '鳥'], ['assets/placeholder/aot/silhouette-red.jpg', '50% 88%', 'The walls', '壁']],
         roster: [['assets/placeholder/aot/collage.jpg', 50, 44, 260], ['assets/placeholder/aot/collage.jpg', 6, 46, 260], ['assets/placeholder/aot/collage.jpg', 50, 14, 280],
           ['assets/placeholder/aot/collage.jpg', 97, 46, 260], ['assets/placeholder/aot/manga.jpg', 50, 42, 180], ['assets/placeholder/aot/silhouette.jpg', 50, 38, 190]],
-        video: { src: 'assets/placeholder/aot/opening.mp4', label: 'Beyond the wall' },
+        video: { src: 'assets/placeholder/aot/opening.mp4', mobile: 'assets/placeholder/aot/opening-m.mp4', poster: 'assets/placeholder/aot/opening-poster.jpg', label: 'Beyond the wall' },
         gallery: [['assets/placeholder/aot/freedom.jpg', 'Freedom'], ['assets/placeholder/aot/collage.jpg', 'Born free'], ['assets/placeholder/aot/eren.jpg', 'Forward'],
           ['assets/placeholder/aot/manga.jpg', 'The wall breaks'], ['assets/placeholder/aot/silhouette.jpg', 'Scouts'], ['assets/placeholder/aot/silhouette-red.jpg', 'Burning']]
       },
@@ -268,8 +269,8 @@
       art: '',
       /* PLACEHOLDER ART from the reference folder. Replace with your artist's files. */
       images: {
-        heroVideo: { src: 'assets/placeholder/kny/hero.mp4' },
-        panelVideo: 'assets/placeholder/kny/panel.mp4',
+        heroVideo: { src: 'assets/placeholder/kny/hero.mp4', mobile: 'assets/placeholder/kny/hero-m.mp4', poster: 'assets/placeholder/kny/hero-poster.jpg' },
+        panelVideo: { src: 'assets/placeholder/kny/panel.mp4', mobile: 'assets/placeholder/kny/panel-m.mp4', poster: 'assets/placeholder/kny/panel-poster.jpg' },
         hero: 'assets/placeholder/kny/roster.jpg', heroPos: '45% 32%',
         title: 'assets/placeholder/kny/duotone.jpg',
         dossier: 'assets/placeholder/kny/nezuko.jpg',
@@ -278,7 +279,7 @@
         /* roster crops: [image, x%, y%, zoom%] into the character column of the poster */
         roster: [['assets/placeholder/kny/roster.jpg', 100, 20, 480], ['assets/placeholder/kny/roster.jpg', 100, 39, 480], ['assets/placeholder/kny/roster.jpg', 100, 1, 480],
           ['assets/placeholder/kny/roster.jpg', 83, 39, 480], ['assets/placeholder/kny/roster.jpg', 83, 20, 480], ['assets/placeholder/kny/roster.jpg', 100, 58, 480]],
-        video: { src: 'assets/placeholder/kny/opening.mp4', label: 'Total concentration' },
+        video: { src: 'assets/placeholder/kny/opening.mp4', mobile: 'assets/placeholder/kny/opening-m.mp4', poster: 'assets/placeholder/kny/opening-poster.jpg', label: 'Total concentration' },
         gallery: [['assets/placeholder/kny/roster.jpg', 'The corps'], ['assets/placeholder/kny/nezuko.jpg', 'File 05'], ['assets/placeholder/kny/rengoku.jpg', 'Flame Hashira'],
           ['assets/placeholder/kny/duotone.jpg', 'Resolve'], ['assets/placeholder/kny/kamado.jpg', 'Kamado'], ['assets/placeholder/kny/water.jpg', 'Water']]
       },

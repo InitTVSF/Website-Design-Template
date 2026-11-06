@@ -11,7 +11,32 @@
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
-  const helpers = { $, esc, pad, store };
+  /* ---------- device profile (Android-first) ----------
+     mobile   : phone-width screen → phone video files, lighter effects
+     touch    : finger input → bigger targets, no hover-only effects
+     saveData : Android Data Saver / 2G → no autoplay, posters only
+     lite     : ≤4 GB RAM or ≤4 cores → drop blur/blend/animated grain, fewer particles */
+  const conn = navigator.connection || {};
+  const mq = (q) => !!(window.matchMedia && matchMedia(q).matches);
+  const device = {
+    mobile: mq('(max-width: 760px)'),
+    touch: mq('(pointer: coarse)'),
+    saveData: !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''),
+    reduce: mq('(prefers-reduced-motion: reduce)')
+  };
+  device.lite = device.saveData || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
+  const rc = document.documentElement.classList;
+  rc.toggle('is-touch', device.touch); rc.toggle('lite', device.lite); rc.toggle('save-data', device.saveData);
+  const haptic = (pattern) => { if (device.reduce || !device.touch) return; try { navigator.vibrate && navigator.vibrate(pattern); } catch (e) {} };
+  const vsrc = (v) => (v ? (device.mobile && v.mobile ? v.mobile : v.src) : '');
+
+  /* Android keyboard: hide the floating bar while typing so it never covers a field */
+  if (device.touch) {
+    document.addEventListener('focusin', (e) => { if (e.target.matches('input,select,textarea')) document.body.classList.add('kb'); });
+    document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input,select,textarea')) document.body.classList.remove('kb'); }, 120));
+  }
+
+  const helpers = { $, esc, pad, store, device, haptic, vsrc };
   const params = new URLSearchParams(location.search);
 
   /* Themes ordered by design type (Type 1 first, then Type 2 …). Themes whose layout file isn't loaded are skipped. */
@@ -83,6 +108,7 @@
     }
     const key = theme.layout || 'type1', inType = TH.filter((x) => (x.layout || 'type1') === key);
     const multi = TYPES.length > 1;
+    haptic(8);
     bar.innerHTML = `
       <button class="arw" type="button" data-go="-1" aria-label="Previous design">‹</button>
       <button class="type" type="button" data-type="1" ${multi ? '' : 'disabled'} title="${multi ? 'Jump to next design type' : 'Only one design type so far'}">${esc(LAYOUTS[key].label)}</button>

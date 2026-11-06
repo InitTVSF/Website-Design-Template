@@ -30,13 +30,21 @@
     return out.map((l, i) => `<span class="ln">${String(i + 1).padStart(2, '0')}</span>${l}`).join('\n');
   }
 
-  function render(t, S, { esc, pad }) {
+  /* <video> markup shared by both templates: phone source on phones, poster frame,
+     no autoplay attribute (mount() plays it only while on screen, never on Data Saver) */
+  const makeVtag = (h) => (id, v, preload = 'metadata') => !v ? '' :
+    `<video id="${id}" class="t2-autovid" src="${h.esc(h.vsrc(v))}"${v.poster ? ` poster="${h.esc(v.poster)}"` : ''} muted loop playsinline disablepictureinpicture preload="${h.device.saveData ? 'none' : preload}"></video>`;
+  const makeSound = (h) => (id) => `<button type="button" class="t2-sound mono" data-vid="${id}" aria-pressed="false">${h.device.saveData ? '▶ Play' : '♪ Sound off'}</button>`;
+
+  function render(t, S, h) {
+    const { esc, pad } = h;
+    const vtag = makeVtag(h), sound = makeSound(h);
     /* alternate templates (layouts/type2-*.js) share this file's mount() */
     const tpl = (window.T2_TEMPLATES || {})[t.character.template];
-    if (tpl) return tpl(t, S, { esc, pad }, { redact, protocol });
+    if (tpl) return tpl(t, S, h, { redact, protocol, vtag, sound });
     const c = t.character, nm = t.name.join(''), im = t.images || {};
     const v = im.video, tall = v && v.h > v.w, bgVid = v && v.mode === 'background';
-    const soundBtn = (id) => `<button type="button" class="t2-sound mono" data-vid="${id}" aria-pressed="false">♪ Sound off</button>`;
+    const soundBtn = sound;
     let n = 0; /* section numbers follow page order */
     const L = (_, txt) => `<p class="mono kick">${esc(t.sec)} ${pad(++n)} // ${esc(txt)}</p>`;
     return `
@@ -50,16 +58,16 @@
 </nav>
 
 <header class="t2hero g tex" id="top" data-title="${esc(c.titlePos)}">
-  ${bgVid ? `<div class="t2-bgvid" aria-hidden="true"><video id="vid-bg" class="t2-autovid" src="${esc(v.src)}" autoplay muted loop playsinline preload="auto"></video><div class="t2-bgfx"></div></div>${soundBtn('vid-bg')}` : ''}
+  ${bgVid ? `<div class="t2-bgvid" aria-hidden="true">${vtag('vid-bg', v, 'auto')}<div class="t2-bgfx"></div></div>${soundBtn('vid-bg')}` : ''}
   <div class="t2-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="in t2-stage">
-    <h1 class="t2-giant disp${im.title ? ' fill' : ''}"${im.title ? ` style="--fill:url('${esc(im.title)}')"` : ''}>${esc(c.giant)}</h1>
+    <h1 class="t2-giant disp${im.title ? ' fill' : ''}" style="--len:${c.giant.length}${im.title ? `;--fill:url('${esc(im.title)}')` : ''}">${esc(c.giant)}</h1>
     <div class="t2-manifesto">
       <p class="mono kick">${esc(c.kicker)}</p>
       <p class="t2-heavy">${c.heavy.map((w) => `<span>${esc(w)}</span>`).join('')}</p>
       <p class="t2-text">${esc(c.manifesto)}</p>
     </div>
-    <figure class="t2-figure${im.hero ? ' photo' : ''}" id="figure">${im.hero ? `<img src="${esc(im.hero)}" alt="${esc(t.label)} key art" style="object-position:${esc(im.heroPos || '50% 50%')}">` : t.art}</figure>
+    <figure class="t2-figure${im.hero ? ' photo' : ''}" id="figure">${im.hero ? `<img src="${esc(im.hero)}" alt="${esc(t.label)} key art" fetchpriority="high" decoding="async" style="object-position:${esc(im.heroPos || '50% 50%')}">` : t.art}</figure>
     <aside class="t2-brief">
       <h2 class="disp">${esc(c.brief)}</h2>
       <p class="t2-meta mono"><span>${esc(S.event.dates)}</span><b>10:00 IST</b><span>${esc(S.event.where)}</span></p>
@@ -74,7 +82,7 @@
 <section class="t2term g" aria-label="Terminal">
   <form class="in" id="term" autocomplete="off">
     <label for="term-in" class="mono">${esc(t.id)}@event:~$</label>
-    <input id="term-in" name="cmd" placeholder="${esc(c.termPrompt)}" spellcheck="false" autocapitalize="off">
+    <input id="term-in" name="cmd" placeholder="${esc(c.termPrompt)}" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send">
     <output id="term-out" class="mono" aria-live="polite">Type <b>help</b>. Some commands are not listed.</output>
   </form>
 </section>
@@ -111,7 +119,7 @@ ${v && !bgVid ? `
   <div class="in t2-trans-wrap${tall ? ' tall' : ''}">
     <div class="sec-head"><div>${L(3, 'Transmission')}<h2 class="disp">${esc(v.label)}</h2></div><p>Intercepted footage. Turn your sound on.</p></div>
     <figure class="t2-video" style="aspect-ratio:${v.w}/${v.h}">
-      <video id="vid-tx" class="t2-autovid" src="${esc(v.src)}" autoplay muted loop playsinline preload="auto"></video>
+      ${vtag('vid-tx', v)}
       <figcaption class="mono"><span>● REC</span><span>${esc(t.label)} / ${tall ? 'VERTICAL FEED' : 'WIDE FEED'}</span></figcaption>
       ${soundBtn('vid-tx')}
     </figure>
@@ -160,7 +168,7 @@ ${im.gallery ? `
     </ol>
     <form class="t2-cipher" id="cipher" autocomplete="off">
       <label for="cipher-in">${esc(c.cipherPrompt)}</label>
-      <div><input id="cipher-in" spellcheck="false" autocapitalize="characters" placeholder="Your answer"><button class="btn" type="submit">Submit</button></div>
+      <div><input id="cipher-in" spellcheck="false" autocapitalize="characters" autocorrect="off" enterkeyhint="done" placeholder="Your answer"><button class="btn" type="submit">Submit</button></div>
       <output id="cipher-out" aria-live="polite"></output>
     </form>
     <div class="t2-reward" id="reward" hidden><p class="mono kick">Reward unlocked</p><b class="disp" id="reward-code"></b><p>${esc(c.reward)}</p></div>
@@ -216,7 +224,7 @@ ${im.gallery ? `
 </footer>`;
   }
 
-  function mount(t, S, { $, esc, pad, store }) {
+  function mount(t, S, { $, esc, pad, store, device, haptic }) {
     const c = t.character, offs = [];
     const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); offs.push(() => el.removeEventListener(ev, fn, o)); };
     const timers = [];
@@ -247,6 +255,7 @@ ${im.gallery ? `
       if (done.has(id) || !c.quests.some((q) => q.id === id)) return;
       done.add(id); store.set(qKey, JSON.stringify([...done]));
       const q = c.quests.find((x) => x.id === id);
+      haptic([30, 40, 30]);
       toast(`Side quest complete: ${q.title} (${done.size}/${c.quests.length})`);
       paintQuests();
     };
@@ -261,6 +270,7 @@ ${im.gallery ? `
     /* spawns a temporary overlay; n>0 adds n <i> particles styled by styleFn(i) */
     const spawn = (cls, count, styleFn, life) => {
       const w = document.createElement('div'); w.className = cls + ' t2-fxl'; w.setAttribute('aria-hidden', 'true');
+      if (count && device.lite) count = Math.ceil(count / 2); /* fewer particles on low-end phones */
       if (count) w.innerHTML = Array.from({ length: count }, (_, i) => `<i style="${styleFn(i)}"></i>`).join('');
       document.body.appendChild(w); later(() => w.remove(), life); return w;
     };
@@ -273,8 +283,8 @@ ${im.gallery ? `
         w.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="left:${4 + i * 6}%;--d:${(i % 5) * 0.08}s"></i>`).join('');
         document.body.appendChild(w); later(() => w.classList.add('cut'), 1100); later(() => w.remove(), 2600);
       },
-      shake() { app.classList.add('fx-shake'); later(() => app.classList.remove('fx-shake'), 600); },
-      rumble() { app.classList.add('fx-rumble'); later(() => app.classList.remove('fx-rumble'), 5000); },
+      shake() { haptic(60); app.classList.add('fx-shake'); later(() => app.classList.remove('fx-shake'), 600); },
+      rumble() { haptic([90, 50, 90, 50, 160, 60, 220]); app.classList.add('fx-rumble'); later(() => app.classList.remove('fx-rumble'), 5000); },
       shift() {
         const f = spawn('t2-flash', 0, null, 1000);
         f.innerHTML = '<svg viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M60 0 30 90H52L28 200 78 70H54L74 0Z"/></svg>';
@@ -286,6 +296,7 @@ ${im.gallery ? `
       sun() { app.classList.add('fx-sun'); later(() => app.classList.remove('fx-sun'), 3100); },
       tint() { app.classList.add('fx-tint'); later(() => app.classList.remove('fx-tint'), 4100); },
       legion() {
+        haptic([50, 40, 50, 40, 120]);
         if (c.legion.fx && fx[c.legion.fx]) fx[c.legion.fx]();
         app.classList.add(c.legion.cls); banner(c.legion.banner, 5200);
         if (c.legion.cls === 'fx-legion') {
@@ -343,6 +354,7 @@ ${im.gallery ? `
       const v = $('cipher-in').value.trim().toUpperCase().replace(/\s+/g, '');
       const o = $('cipher-out');
       if (v === c.cipherAnswer) { o.textContent = 'Correct. The seal breaks.'; complete('cipher'); }
+      else if (v) haptic(120);
       else o.textContent = v ? 'Not quite. Check every letter.' : 'Type your answer first.';
     });
 
@@ -419,16 +431,28 @@ ${im.gallery ? `
       }
     };
 
-    /* ---------- autoplay videos (muted; browsers block autoplay with sound) ---------- */
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* ---------- videos ----------
+       Muted autoplay, but only while at least 25% on screen (saves battery + data on phones).
+       Data Saver / reduced motion: nothing plays until the visitor taps ▶ Play. */
     const vids = [...document.querySelectorAll('.t2-autovid')];
-    vids.forEach((vd) => { vd.muted = true; if (reduce) vd.pause(); else vd.play().catch(() => {}); });
+    const auto = !device.reduce && !device.saveData;
+    const inView = new Set();
+    const play = (vd) => { if (!document.hidden) vd.play().catch(() => {}); };
+    vids.forEach((vd) => { vd.muted = true; });
+    if (auto && 'IntersectionObserver' in window) {
+      const vio = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { inView.add(e.target); play(e.target); } else { inView.delete(e.target); e.target.pause(); }
+      }), { threshold: .25 });
+      vids.forEach((vd) => vio.observe(vd)); offs.push(() => vio.disconnect());
+    } else if (auto) vids.forEach(play);
     document.querySelectorAll('.t2-sound').forEach((b) => on(b, 'click', () => {
       const vd = $(b.dataset.vid); if (!vd) return;
-      vd.muted = !vd.muted; if (vd.paused) vd.play().catch(() => {});
+      haptic(10);
+      if (vd.paused) { if (vd.preload === 'none') vd.preload = 'auto'; inView.add(vd); vd.play().catch(() => {}); if (!auto) { b.textContent = '♪ Sound off'; return; } }
+      vd.muted = !vd.muted;
       b.setAttribute('aria-pressed', String(!vd.muted)); b.textContent = vd.muted ? '♪ Sound off' : '♪ Sound on';
     }));
-    on(document, 'visibilitychange', () => vids.forEach((vd) => { if (document.hidden) vd.pause(); else if (!reduce) vd.play().catch(() => {}); }));
+    on(document, 'visibilitychange', () => vids.forEach((vd) => { if (document.hidden) vd.pause(); else if (inView.has(vd) && (auto || vd.currentTime > 0)) play(vd); }));
     offs.push(() => vids.forEach((vd) => vd.pause()));
 
     /* ---------- countdown + nav ---------- */

@@ -791,3 +791,13 @@ html.motion .mo.mo-in .kick,html.motion .kick.mo.mo-in{letter-spacing:.14em;opac
   .btn::after{display:none}
 }
 .tbar .tool[hidden]{display:none}
+
+/* "tap for sound" hint (type2.js): browsers allow sound only after a click/tap/key */
+.t2-soundhint{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:91;
+  background:var(--acc);color:var(--accfg);border:0;padding:10px 14px;font-size:11px;cursor:pointer;border-radius:999px;box-shadow:0 10px 30px -8px rgba(0,0,0,.6);
+  opacity:0;translate:0 12px;pointer-events:none;transition:opacity .4s,translate .4s var(--ease-out,ease)}
+.t2-soundhint.on{opacity:1;translate:0 0;pointer-events:auto;animation:t2hintpulse 2.4s ease-in-out 1s infinite}
+@keyframes t2hintpulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent),0 10px 30px -8px rgba(0,0,0,.6)}}
+body:not(.has-bar) .t2-soundhint{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+body.kb .t2-soundhint{display:none}
+@media (prefers-reduced-motion:reduce){.t2-soundhint.on{animation:none}}

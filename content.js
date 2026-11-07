@@ -12,6 +12,11 @@ window.SITE = {
      ?bar=0 in the URL hides it too. */
   showThemeBar: true,
 
+  /* "Press to enter" screen shown when the page opens. Its click is what lets the
+     browser play sound. Per-theme text and animation: gates.js.
+     'always' = every page load · 'session' = once per browser tab · false = never.  ?gate=0 skips it too. */
+  gate: 'always',
+
 
   /* Where the registration form sends data (JSON POST).
      Works with Formspree (https://formspree.io), a Google Apps Script web app, or your own API.

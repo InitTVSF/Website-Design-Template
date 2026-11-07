@@ -454,12 +454,36 @@ ${im.gallery ? `
     let audible = null, manual = null; /* manual: a video the visitor picked with its ♪ button */
     vids.forEach((vd) => { vd.muted = true; });
 
+    /* theme soundtrack (theme.audio = { src, volume, loop }): one track under the whole page.
+       When a theme has one, the videos stay muted and every ♪ button controls the track instead. */
+    const ta = t.audio && t.audio.src ? t.audio : null;
+    let track = null, trackOn = false, fadeRaf = 0;
+    if (ta) {
+      track = document.createElement('audio');
+      track.id = 'theme-audio'; track.src = ta.src; track.loop = ta.loop !== false;
+      track.preload = device.saveData ? 'none' : 'auto'; track.volume = 0;
+      document.body.appendChild(track);
+    }
+    const fade = (to, ms, done) => { /* volume is fixed at 1 on iPhones; the fade just has no effect there */
+      cancelAnimationFrame(fadeRaf); const from = track.volume, t0 = performance.now();
+      const f = (now) => { const p = Math.max(0, Math.min(1, (now - t0) / ms)); track.volume = Math.max(0, Math.min(1, from + (to - from) * p)); if (p < 1) fadeRaf = requestAnimationFrame(f); else if (done) done(); };
+      fadeRaf = requestAnimationFrame(f);
+    };
+    const trackSet = (want) => {
+      if (!track) return;
+      if (want && !trackOn) {
+        trackOn = true;
+        track.play().then(() => fade(ta.volume !== undefined ? ta.volume : 0.8, 1500))
+          .catch((err) => { trackOn = false; if (err && err.name === 'NotAllowedError') unlocked = false; syncButtons(); });
+      } else if (!want && trackOn) { trackOn = false; fade(0, 400, () => track.pause()); }
+    };
+
     const syncButtons = () => {
       document.querySelectorAll('.t2-sound').forEach((b) => {
-        const onNow = !!audible && audible.id === b.dataset.vid;
+        const onNow = track ? trackOn : !!audible && audible.id === b.dataset.vid;
         b.setAttribute('aria-pressed', String(onNow)); b.textContent = onNow ? '♪ Sound on' : '♪ Sound off';
       });
-      hint.classList.toggle('on', !!sounders.length && auto && wantSound() && !unlocked && !audible);
+      hint.classList.toggle('on', !!(track || sounders.length) && auto && wantSound() && !unlocked && !(track ? trackOn : audible));
       helpers.onAudio && helpers.onAudio();
     };
 
@@ -472,8 +496,9 @@ ${im.gallery ? `
 
     /* decide who plays and who is heard */
     const update = () => {
+      trackSet(wantSound() && unlocked);
       const f = (manual && visible(manual) ? manual : focus()) || audible || manual;
-      const heard = wantSound() && unlocked ? f : null;
+      const heard = !track && wantSound() && unlocked ? f : null;
       vids.forEach((vd) => {
         const should = vd === heard || (auto && visible(vd) && !document.hidden);
         if (vd !== heard) vd.muted = true;
@@ -516,7 +541,8 @@ ${im.gallery ? `
     offs.push(() => GEST.forEach((ev) => document.removeEventListener(ev, gesture, true)));
 
     const setWant = (w) => { store.set('ev-sound', w ? '1' : '0'); unlocked = true; };
-    if (sounders.length) {
+    if (track) helpers.audio = { on: () => trackOn, toggle: () => { setWant(!trackOn); update(); } };
+    else if (sounders.length) {
       helpers.audio = {
         on: () => !!audible,
         toggle: () => {
@@ -530,6 +556,7 @@ ${im.gallery ? `
     document.querySelectorAll('.t2-sound').forEach((b) => on(b, 'click', () => {
       const vd = $(b.dataset.vid); if (!vd) return;
       haptic(10);
+      if (track) { setWant(!trackOn); update(); return; }
       if (audible === vd) { setWant(false); manual = null; vd.muted = true; audible = null; }
       else { setWant(true); manual = vd; }
       update();
@@ -537,6 +564,7 @@ ${im.gallery ? `
     /* tab hidden: silent videos pause; the audible one keeps playing like music would */
     on(document, 'visibilitychange', update);
     offs.push(() => { vids.forEach((vd) => { vd.muted = true; vd.pause(); }); audible = null; });
+    offs.push(() => { if (track) { cancelAnimationFrame(fadeRaf); track.pause(); track.removeAttribute('src'); track.load(); track.remove(); } });
     update();
 
     /* ---------- countdown + nav ---------- */

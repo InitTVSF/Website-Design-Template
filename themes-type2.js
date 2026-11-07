@@ -136,6 +136,8 @@
     {
       id: 'ultron', layout: 'type2', label: 'Ultron', name: ['ULT', 'RON'],
       tagline: 'An AI hackathon. Build the system that thinks one step ahead.', sec: 'Node',
+      /* soundtrack: plays under the whole page instead of the video's own sound (any Type 2 theme can have one) */
+      audio: { src: 'assets/placeholder/ultron/extinction.mp3', volume: 0.8 },
       personas: ['Interface', 'Cortex', 'Logic', 'Breach', 'Simulation', 'Chassis'],
       glyphs: ['01', '02', '03', '04', '05', '06'],
       fonts: F('family=Big+Shoulders+Display:wght@700;900&family=Chakra+Petch:wght@400;500;600&family=Share+Tech+Mono'),

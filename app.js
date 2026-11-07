@@ -68,7 +68,7 @@
     };
     if (!device.touch && !device.reduce) {
       window.addEventListener('wheel', (e) => {
-        if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (e.ctrlKey || e.defaultPrevented || rc.contains('gated') || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
         const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
         if (innerScrolls(e.target, dy)) return;
         e.preventDefault();
@@ -268,5 +268,123 @@
     }
   }
 
+  /* ---------- entry screen ("press to enter") ----------
+     Per-theme text and exit style live in gates.js. The click on Enter counts as the user
+     gesture browsers require before sound, so video themes start with audio straight away.
+     Shown on first page load only — switching themes from the bar never brings it back. */
+  function openGate() {
+    const mode = S.gate === undefined ? 'always' : S.gate;
+    if (!mode || mode === 'off' || params.get('gate') === '0') return;
+    try { if (mode === 'session' && sessionStorage.getItem('ev-entered')) return; } catch (e) {}
+
+    const t = theme, G = Object.assign({}, (window.GATES || {})[t.id]);
+    const im = t.images || {}, type2 = (t.layout || 'type1') !== 'type1';
+    const hasSound = !!helpers.audio;
+    const poster = (im.video && im.video.poster) || (im.heroVideo && im.heroVideo.poster) || im.hero;
+    const cfg = {
+      kicker: G.kicker || `${S.event.dates} · ${S.event.where}`,
+      title: G.title || t.name.join(' '),
+      sub: G.sub || t.tagline || '',
+      enter: G.enter || 'Enter',
+      mute: G.mute || 'Enter without sound',
+      hint: G.hint || ('Press Enter ↵' + (hasSound ? ' · Best with sound 🎧' : '')),
+      glyph: G.glyph !== undefined ? G.glyph : (t.glyphs || [''])[0],
+      image: G.image === false ? '' : (G.image || (type2 ? poster : '')),
+      style: G.style || (type2 ? 'glitch' : 'curtain'),
+      scramble: !!G.scramble && !device.reduce
+    };
+
+    const gate = document.createElement('div');
+    gate.id = 'gate'; gate.className = `gate gate--${cfg.style}`;
+    gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); gate.setAttribute('aria-labelledby', 'gate-t');
+    gate.innerHTML = `
+      <i class="gate-p gate-p1 tex" aria-hidden="true"></i><i class="gate-p gate-p2 tex" aria-hidden="true"></i>
+      ${cfg.image ? `<div class="gate-img" aria-hidden="true" style="background-image:url('${esc(cfg.image)}')"></div>` : ''}
+      <div class="gate-glyph disp" aria-hidden="true">${esc(cfg.glyph)}</div>
+      <div class="gate-in">
+        <p class="mono gate-k">${esc(cfg.kicker)}</p>
+        <p class="disp gate-t" id="gate-t">${esc(cfg.title)}</p>
+        ${cfg.sub ? `<p class="gate-s">${esc(cfg.sub)}</p>` : ''}
+        <div class="gate-load" aria-hidden="true"><i></i></div>
+        <div class="gate-acts">
+          <button class="btn gate-go" type="button">${esc(cfg.enter)}</button>
+          ${hasSound ? `<button class="gate-mute mono" type="button" data-gate-mute>${esc(cfg.mute)}</button>` : ''}
+        </div>
+        <p class="mono gate-hint">${esc(cfg.hint)}</p>
+      </div>`;
+    document.body.appendChild(gate);
+    rc.add('gated');
+    const behind = [$('app'), $('tbar')].filter(Boolean);
+    behind.forEach((el) => el.setAttribute('inert', ''));
+    const go = gate.querySelector('.gate-go');
+    requestAnimationFrame(() => { gate.classList.add('ready'); go.focus({ preventScroll: true }); });
+
+    /* title decodes from noise */
+    if (cfg.scramble) {
+      const el = $('gate-t'), final = cfg.title, chars = '!<>-_\\/[]{}—=+*^?#01ABCDEFX';
+      const t0 = performance.now(), dur = 1100;
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / dur), keep = Math.floor(p * final.length);
+        el.textContent = final.split('').map((ch, i) => (i < keep || ch === ' ' ? ch : chars[(Math.random() * chars.length) | 0])).join('');
+        if (p < 1 && gate.isConnected) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    /* loading bar: fonts + the main video/image, capped at 4.5 s so nobody waits on a slow network */
+    const bar = gate.querySelector('.gate-load i'), jobs = [];
+    if (document.fonts && document.fonts.ready) jobs.push(document.fonts.ready);
+    const mainVid = document.querySelector('#vid-bg, #vid-hero');
+    [mainVid, $('theme-audio')].forEach((m) => {
+      if (m) jobs.push(new Promise((r) => { if (m.readyState >= 3) r(); else { m.addEventListener('canplay', r, { once: true }); m.addEventListener('error', r, { once: true }); } }));
+    });
+    if (cfg.image) jobs.push(new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = cfg.image; }));
+    let done = 0;
+    const step = () => { done++; bar.style.transform = `scaleX(${0.15 + 0.85 * done / Math.max(1, jobs.length)})`; };
+    bar.style.transform = 'scaleX(.15)';
+    Promise.race([Promise.all(jobs.map((j) => j.then(step, step))), new Promise((r) => setTimeout(r, 4500))])
+      .then(() => { bar.style.transform = 'scaleX(1)'; gate.classList.add('loaded'); });
+
+    let leaving = false;
+    const enter = (withSound, ev) => {
+      if (leaving) return; leaving = true;
+      store.set('ev-sound', withSound ? '1' : '0');
+      try { sessionStorage.setItem('ev-entered', '1'); } catch (e) {}
+      /* iris closes toward the click point */
+      const r = go.getBoundingClientRect();
+      const x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2, y = ev && ev.clientY ? ev.clientY : r.top + r.height / 2;
+      gate.style.setProperty('--gx', x + 'px'); gate.style.setProperty('--gy', y + 'px');
+      haptic([20, 40, 30]);
+      behind.forEach((el) => el.removeAttribute('inert'));
+      rc.remove('gated');
+      gate.classList.add('out');
+      const end = () => { gate.remove(); window.removeEventListener('keydown', key, true); window.removeEventListener('pointerdown', press, true); };
+      setTimeout(end, device.reduce ? 350 : 1400);
+    };
+    /* runs before the layout's own "first gesture" listener (window capture beats document capture),
+       so the sound preference is stored before the page decides whether to play audio */
+    const press = (e) => {
+      if (leaving) return;
+      if (e.target.closest('[data-gate-mute]')) { store.set('ev-sound', '0'); return; }
+      if (e.target.closest('.gate-go')) store.set('ev-sound', '1');
+    };
+    window.addEventListener('pointerdown', press, true);
+    gate.addEventListener('click', (e) => {
+      if (e.target.closest('.gate-go')) enter(true, e);
+      else if (e.target.closest('[data-gate-mute]')) enter(false, e);
+    });
+    const key = (e) => {
+      if (leaving) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const quiet = !!(document.activeElement && document.activeElement.matches('[data-gate-mute]'));
+        store.set('ev-sound', quiet ? '0' : '1'); /* stored before the layout's gesture listener reads it */
+        enter(!quiet);
+      } else if (e.key === 'Escape') { store.set('ev-sound', '0'); enter(false); }
+    };
+    window.addEventListener('keydown', key, true);
+  }
+
   setTheme(theme, { silent: !params.get('theme') });
+  openGate();
 })();

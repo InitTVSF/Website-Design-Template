@@ -224,7 +224,8 @@ ${im.gallery ? `
 </footer>`;
   }
 
-  function mount(t, S, { $, esc, pad, store, device, haptic }) {
+  function mount(t, S, helpers) {
+    const { $, esc, pad, store, device, haptic } = helpers;
     const c = t.character, offs = [];
     const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); offs.push(() => el.removeEventListener(ev, fn, o)); };
     const timers = [];
@@ -437,23 +438,69 @@ ${im.gallery ? `
     const vids = [...document.querySelectorAll('.t2-autovid')];
     const auto = !device.reduce && !device.saveData;
     const inView = new Set();
-    const play = (vd) => { if (!document.hidden) vd.play().catch(() => {}); };
+    const play = (vd) => vd.play().catch(() => {});
     vids.forEach((vd) => { vd.muted = true; });
     if (auto && 'IntersectionObserver' in window) {
       const vio = new IntersectionObserver((es) => es.forEach((e) => {
-        if (e.isIntersecting) { inView.add(e.target); play(e.target); } else { inView.delete(e.target); e.target.pause(); }
+        if (e.isIntersecting) { inView.add(e.target); if (!document.hidden) play(e.target); }
+        /* the video carrying the sound keeps playing off-screen so the audio runs under the whole page */
+        else { inView.delete(e.target); if (e.target.muted) e.target.pause(); }
       }), { threshold: .25 });
       vids.forEach((vd) => vio.observe(vd)); offs.push(() => vio.disconnect());
     } else if (auto) vids.forEach(play);
+
+    /* ---------- background sound ----------
+       One video at a time is audible. Browsers refuse sound until the visitor has clicked/tapped/pressed
+       a key, so it starts on that first gesture. The choice (on/off) is remembered in localStorage. */
+    const main = $('vid-bg') || $('vid-hero') || vids[0];
+    let audible = null;
+    const syncButtons = () => {
+      document.querySelectorAll('.t2-sound').forEach((b) => {
+        const onNow = audible && audible.id === b.dataset.vid;
+        b.setAttribute('aria-pressed', String(!!onNow)); b.textContent = onNow ? '♪ Sound on' : '♪ Sound off';
+      });
+      helpers.onAudio && helpers.onAudio();
+    };
+    const setSound = (vd, want) => {
+      vids.forEach((x) => { if (x !== vd) { x.muted = true; if (!inView.has(x)) x.pause(); } });
+      if (want && vd) {
+        if (vd.preload === 'none') vd.preload = 'auto';
+        vd.muted = false; audible = vd;
+        vd.play().catch(() => { vd.muted = true; audible = null; syncButtons(); }); /* blocked: wait for a gesture */
+      } else {
+        if (vd) { vd.muted = true; if (!inView.has(vd)) vd.pause(); }
+        audible = null;
+      }
+      syncButtons();
+    };
+    const wantSound = () => store.get('ev-sound') !== '0';
+    if (main) {
+      helpers.audio = { on: () => !!audible, toggle: () => { const w = !audible; store.set('ev-sound', w ? '1' : '0'); setSound(audible || main, w); } };
+      const gesture = (e) => {
+        if (e.target.closest && e.target.closest('.t2-sound, #tbar [data-act="sound"]')) return; /* those buttons decide for themselves */
+        ['pointerdown', 'keydown'].forEach((ev) => document.removeEventListener(ev, gesture, true));
+        if (!audible && wantSound() && auto) setSound(main, true);
+      };
+      ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, gesture, true));
+      offs.push(() => ['pointerdown', 'keydown'].forEach((ev) => document.removeEventListener(ev, gesture, true)));
+      /* already interacted (e.g. switched theme from the bar): carry the sound straight over */
+      const active = navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
+      if (active && wantSound() && auto) setSound(main, true);
+    }
+
     document.querySelectorAll('.t2-sound').forEach((b) => on(b, 'click', () => {
       const vd = $(b.dataset.vid); if (!vd) return;
       haptic(10);
-      if (vd.paused) { if (vd.preload === 'none') vd.preload = 'auto'; inView.add(vd); vd.play().catch(() => {}); if (!auto) { b.textContent = '♪ Sound off'; return; } }
-      vd.muted = !vd.muted;
-      b.setAttribute('aria-pressed', String(!vd.muted)); b.textContent = vd.muted ? '♪ Sound off' : '♪ Sound on';
+      const w = audible !== vd;
+      store.set('ev-sound', w ? '1' : '0');
+      setSound(vd, w);
     }));
-    on(document, 'visibilitychange', () => vids.forEach((vd) => { if (document.hidden) vd.pause(); else if (inView.has(vd) && (auto || vd.currentTime > 0)) play(vd); }));
-    offs.push(() => vids.forEach((vd) => vd.pause()));
+    /* tab hidden: silent videos pause; the audible one keeps playing like music would */
+    on(document, 'visibilitychange', () => vids.forEach((vd) => {
+      if (vd === audible) return;
+      if (document.hidden) vd.pause(); else if (inView.has(vd) && (auto || vd.currentTime > 0)) play(vd);
+    }));
+    offs.push(() => { vids.forEach((vd) => { vd.muted = true; vd.pause(); }); audible = null; });
 
     /* ---------- countdown + nav ---------- */
     const target = new Date(S.event.start).getTime();

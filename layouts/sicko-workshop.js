@@ -57,7 +57,7 @@
   /* a "#" made of four crossing tapes, each running an endless hashtag marquee.
      On scroll the pairs spread apart and the whole # zooms out (CSS scroll timeline). */
   const hashX = (k, tags) => {
-    const row = tags.map((x) => `<span>${x}</span><i>✦</i>`).join('');
+    const row = `<span>${tags.join(' ✦ ')} ✦</span>`; /* one text node per copy: these re-layout whenever a strip scrolls into view */
     const tape = (c) => `<div class="sk-tape ${c}"><div class="sk-tr">${row}${row}${row}${row}</div></div>`;
     return `<div class="sk-x sk-x${k}" aria-hidden="true"><div class="sk-hash">${tape('h h1')}${tape('h h2 rv')}${tape('v v1 rv')}${tape('v v2')}</div></div>`;
   };
@@ -389,6 +389,13 @@ ${hashX(2, tags)}
     const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); offs.push(() => el.removeEventListener(ev, fn, o)); };
     const timers = [];
     const every = (fn, ms) => timers.push(setInterval(fn, ms));
+    /* resize that ignores height-only changes: on phones the address bar showing/hiding fires
+       'resize' mid-scroll, and rebuilding canvases then is exactly what makes scrolling stutter */
+    const onWidth = (fn, ms = 160) => {
+      let w = innerWidth, t = 0;
+      on(window, 'resize', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== w) { w = innerWidth; fn(); } }, ms); });
+      offs.push(() => clearTimeout(t));
+    };
     const reduce = device.reduce;
 
     /* ---------- text scramble (old word → new word) ---------- */
@@ -431,17 +438,28 @@ ${hashX(2, tags)}
     const setText = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
     const swParts = switches.map((sw) => ({ sw, year: sw.querySelector('[data-year]'), temp: sw.querySelector('[data-temp]'), a: +sw.dataset.from, b: +sw.dataset.to,
       pEls: [...sw.querySelectorAll('.sk-new, .sk-old .sk-crt, .sk-wipe, .sk-mc, .sk-traces path')] /* the readers of --p */ }));
-    /* one pass of reads, then one pass of writes: mixing them forces a full-page layout per read */
+    /* Positions are cached in page coordinates, so a scroll frame never reads layout (a read after
+       any DOM write forces a full style + layout pass, which is what makes phones stutter).
+       Re-measured only when a section changes size (ResizeObserver) or the window resizes. */
+    let G = null;
+    const box = (el, y) => { const r = el.getBoundingClientRect(); return { top: r.top + y, h: r.height }; };
+    const measureGeo = () => {
+      const y = scrollY;
+      G = { era: eraEls.map((el) => box(el, y).top), sw: switches.map((el) => box(el, y)), wipe: wipes.map((el) => box(el, y).top),
+        hash: hashes.map((el) => box(el, y)), mon: monTrack ? box(monTrack, y).top : 0, doc: document.documentElement.scrollHeight };
+    };
+    const rel = (b, y) => ({ top: b.top - y, bottom: b.top - y + b.h, height: b.h });
     const onScroll = () => {
       ticking = false;
-      const vh = innerHeight, mid = vh * 0.5;
-      /* --- read --- */
-      const eraTops = eraEls.map((el) => el.getBoundingClientRect().top);
-      const swRects = switches.map((sw) => sw.getBoundingClientRect());
-      const wipeTops = wipes.map((w) => w.getBoundingClientRect().top);
-      const hashRects = hashes.map((x) => x.getBoundingClientRect());
-      const monTop = monTrack ? monTrack.getBoundingClientRect().top : 0;
-      const max = document.documentElement.scrollHeight - vh;
+      const vh = innerHeight, mid = vh * 0.5, y = scrollY;
+      /* --- read (cached geometry + scrollY only) --- */
+      if (!G) measureGeo();
+      const eraTops = G.era.map((t) => t - y);
+      const swRects = G.sw.map((b) => rel(b, y));
+      const wipeTops = G.wipe.map((t) => t - y);
+      const hashRects = G.hash.map((b) => rel(b, y));
+      const monTop = G.mon - y;
+      const max = G.doc - vh;
       /* --- compute + write --- */
       let e = 0;
       eraTops.forEach((top, k) => { if (top < mid) e = +eraEls[k].dataset.era; });
@@ -481,21 +499,38 @@ ${hashX(2, tags)}
         if (Math.abs(q * 2 - faceS) > 0.001) { faceS = q * 2; faceLabel(); }
       }
       setEra(e);
-      prog.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+      prog.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
     };
     const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
     on(window, 'scroll', req, { passive: true });
-    on(window, 'resize', req);
+    on(window, 'resize', () => { G = null; req(); });
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => { G = null; req(); });
+      /* in-flow blocks only: the fixed dock/nav/grain change size (e.g. the playback time) without moving anything */
+      [...app.children].filter((c) => c.matches('header, section, footer, .sk-x')).forEach((c) => ro.observe(c));
+      offs.push(() => ro.disconnect());
+    }
 
     /* ---------- beat pulse ---------- */
     let kick = 0, kickRaf = 0, lastKickSet = -1;
     /* the elements that read --kick (it doesn't inherit, see styles.css) */
     const kickEls = [...app.querySelectorAll('.sk-logo i, .sk-diff, .sk-glow, .sk-pglow, .sk-hud, .sk-ledt, .sk-ring-led, .sk-cglow, .sk-disk, .sk-play')];
+    /* only the ones near the screen get written: each write restyles that element, every beat */
+    const kickOn = new Set(kickEls);
+    if ('IntersectionObserver' in window) {
+      kickOn.clear();
+      const kio = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { kickOn.add(e.target); e.target.style.setProperty('--kick', lastKickSet > 0 ? lastKickSet : 0); }
+        else if (kickOn.delete(e.target)) e.target.style.setProperty('--kick', 0);
+      }), { rootMargin: '25% 0px' });
+      kickEls.forEach((el) => kio.observe(el));
+      offs.push(() => kio.disconnect());
+    }
     const pulse = () => {
       kick *= 0.86;
       if (kick < 0.02) kick = 0;
       const v = Math.round(kick * 50) / 50;   /* 2% steps: fewer style writes */
-      if (v !== lastKickSet) { kickEls.forEach((el) => el.style.setProperty('--kick', v)); lastKickSet = v; }
+      if (v !== lastKickSet) { kickOn.forEach((el) => el.style.setProperty('--kick', v)); lastKickSet = v; }
       kickRaf = kick ? requestAnimationFrame(pulse) : 0;
     };
     let vmosh = 0;
@@ -626,10 +661,11 @@ ${hashX(2, tags)}
           const e = (freq[1] + freq[2] + freq[3]) / 3;
           avg = avg * 0.94 + e * 0.06;
           if (mode === 'file' && e > avg * 1.3 && e > 110 && now - lastHit > 230) { lastHit = now; onKick(Math.min(1, e / 220)); if (++hits % 8 === 0 && beat.cut) beat.cut(); }
-          lvl.forEach((l, i) => { l.style.transform = `scaleY(${Math.max(0.12, freq[2 + i * 18] / 255)})`; });
+          if (!device.mobile || !(frame & 3)) lvl.forEach((l, i) => { l.style.transform = `scaleY(${Math.max(0.12, freq[2 + i * 18] / 255)})`; }); /* phones: 15 fps meters */
         }
-        if (playing && el && (mode === 'file' || mode === 'basic')) { fileTick(); setText($('dock-info'), `Track · ${fmt(el.currentTime)}`); }
-        if (vizVisible && !reduce && (playing || (!device.mobile && (frame++ % 3 === 0)) || !drewIdle)) { drewIdle = true; draw(now); }
+        if (playing && el && (mode === 'file' || mode === 'basic')) { fileTick(); if (!device.mobile || !(frame & 7)) setText($('dock-info'), `Track · ${fmt(el.currentTime)}`); }
+        frame++;
+        if (vizVisible && !reduce && (playing || (!device.mobile && (frame % 3 === 0)) || !drewIdle)) { drewIdle = true; draw(now); }
         if (playing || (vizVisible && !reduce)) monRaf = requestAnimationFrame(mon);
       };
       const startMon = () => { if (!monRaf) monRaf = requestAnimationFrame(mon); };
@@ -739,8 +775,8 @@ ${hashX(2, tags)}
         const io = new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; poke(); }));
         io.observe(stage); offs.push(() => io.disconnect());
       } else visible = true;
-      let rt = 0; on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(size, 160); });
-      offs.push(() => { cancelAnimationFrame(raf); clearTimeout(rt); });
+      onWidth(size);
+      offs.push(() => cancelAnimationFrame(raf));
       return { poke };
     })();
 
@@ -784,8 +820,8 @@ ${hashX(2, tags)}
         const io = new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; if (visible) { if (!FW) size(); if (!raf) raf = requestAnimationFrame(loop); } }));
         io.observe(faceCv); offs.push(() => io.disconnect());
       }
-      let rt = 0; on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); measureMon(); }, 160); });
-      offs.push(() => { cancelAnimationFrame(raf); clearTimeout(rt); });
+      onWidth(() => { size(); measureMon(); });
+      offs.push(() => cancelAnimationFrame(raf));
     })();
     measureMon();
 
@@ -958,8 +994,8 @@ ${hashX(2, tags)}
         const io = new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; poke(); }));
         io.observe(hero); offs.push(() => io.disconnect());
       }
-      let rt = 0; on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (ready) size(); }, 180); });
-      offs.push(() => { cancelAnimationFrame(raf); clearTimeout(rt); clearTimeout(blinkT); clearTimeout(glitchT); beat.cut = beat.kick = null; });
+      onWidth(() => { if (ready) size(); }, 180);
+      offs.push(() => { cancelAnimationFrame(raf); clearTimeout(blinkT); clearTimeout(glitchT); beat.cut = beat.kick = null; });
     })();
     on($('dock-play'), 'click', () => { haptic(10); audio.toggle(); });
 

@@ -930,11 +930,13 @@ html.is-touch .gate-hint{display:none}
 
 /* ---------- beat-switch wipe on every section boundary ----------
    The section starts in the previous section's colour (--from); its own background (--secbg)
-   sweeps across behind a red/blue split line as it scrolls in. Directions alternate (.sk-wr).
-   CSS scroll timelines drive it where supported; otherwise layouts/sicko-workshop.js sets --in. */
+   slides across behind a red/blue split line as it scrolls in. Directions alternate (.sk-wr).
+   Only translate/opacity are animated, so scroll timelines run them on the compositor (no
+   per-frame repaint, no lag behind the finger on phones). Where scroll timelines aren't
+   supported, layouts/sicko-workshop.js sets --in. */
 .l-sicko-workshop .sk-w{background:var(--from,var(--bg));overflow:clip}
-.l-sicko-workshop .sk-w::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--secbg,var(--bg));clip-path:inset(0 calc((1 - var(--in,1)) * 100%) 0 0)}
-.l-sicko-workshop .sk-wr::before{clip-path:inset(0 0 0 calc((1 - var(--in,1)) * 100%))}
+.l-sicko-workshop .sk-w::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--secbg,var(--bg));will-change:translate;translate:calc((var(--in,1) - 1) * 100%) 0}
+.l-sicko-workshop .sk-wr::before{translate:calc((1 - var(--in,1)) * 100%) 0}
 .l-sicko-workshop .sk-w::after{content:"";position:absolute;top:0;bottom:0;left:0;width:3px;z-index:3;pointer-events:none;background:#fff;
   box-shadow:-5px 0 0 #FF2E63,5px 0 0 #2AB7FF,0 0 30px 4px rgba(255,255,255,.55);will-change:translate,opacity;
   translate:calc(var(--in,1) * 100vw) 0;opacity:calc(min(1, var(--in,1) * (1 - var(--in,1)) * 14))}
@@ -945,8 +947,8 @@ html.is-touch .gate-hint{display:none}
   .l-sicko-workshop .sk-w::after{animation:sk-line linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
   .l-sicko-workshop .sk-wr::after{animation-name:sk-line-r}
 }
-@keyframes sk-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes sk-wipe-r{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sk-wipe{from{translate:-100% 0}to{translate:0 0}}
+@keyframes sk-wipe-r{from{translate:100% 0}to{translate:0 0}}
 @keyframes sk-line{0%{translate:0 0;opacity:0}6%,94%{opacity:1}100%{translate:100vw 0;opacity:0}}
 @keyframes sk-line-r{0%{translate:100vw 0;opacity:0}6%,94%{opacity:1}100%{translate:0 0;opacity:0}}
 /* the colour each section is wiped from */
@@ -1012,6 +1014,8 @@ html.is-touch .gate-hint{display:none}
 @keyframes sk-blink{50%{opacity:0}}
 .l-sicko-workshop .sk-disc{transform-box:fill-box;transform-origin:center;animation:sk-spin 9s linear infinite;animation-delay:var(--d)}
 @keyframes sk-spin{to{rotate:360deg}}
+/* phones: SVG animations can't run on the compositor and would repaint every frame, even off screen */
+html.is-touch .l-sicko-workshop .sk-disc,html.is-touch .l-sicko-workshop .sk-cursor{animation:none}
 .l-sicko-workshop .sk-hero .tag{font-size:clamp(20px,2.4vw,28px);margin:0;font-weight:800}
 .l-sicko-workshop .sk-rot s{font-family:'VT323',monospace;font-size:1.15em;font-weight:400;opacity:.7}
 .l-sicko-workshop .sk-rot b{color:var(--acc);font-stretch:125%}
@@ -1064,7 +1068,7 @@ html.is-touch .gate-hint{display:none}
 .l-sicko-workshop .sk-sw1 .sk-old .sk-crt{filter:drop-shadow(0 30px 30px rgba(42,15,31,.3)) blur(calc(var(--p) * 3px))}
 .l-sicko-workshop .sk-sw1 .sk-new{background:radial-gradient(ellipse at 50% 55%,#2A1A8C,#07083A 65%);color:#fff;clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0)}
 .l-sicko-workshop .sk-sw1 .sk-new .sk-crt{filter:url(#sk-thermal) drop-shadow(0 0 40px rgba(255,122,0,.45));will-change:transform}
-.l-sicko-workshop .sk-sw1 .sk-wipe{top:0;bottom:0;width:3px;left:calc(var(--p) * 100%);box-shadow:-5px 0 0 #FF2E63,5px 0 0 #2AB7FF,0 0 40px 6px rgba(255,255,255,.7)}
+.l-sicko-workshop .sk-sw1 .sk-wipe{top:0;bottom:0;width:3px;left:0;translate:calc(var(--p) * 100vw) 0;will-change:translate;box-shadow:-5px 0 0 #FF2E63,5px 0 0 #2AB7FF,0 0 40px 6px rgba(255,255,255,.7)}
 .l-sicko-workshop .sk-scale{position:absolute;right:max(20px,4vw);bottom:max(48px,8svh);width:min(320px,40vw);font:11px var(--mono);color:#fff}
 .l-sicko-workshop .sk-scale i{display:block;height:8px;background:var(--thermal);margin-bottom:6px}
 .l-sicko-workshop .sk-scale small:last-child{float:right}
@@ -1217,7 +1221,7 @@ html.is-touch .gate-hint{display:none}
   .l-sicko-workshop .sk-stats div:nth-child(2){border-right:0}
   .l-sicko-workshop .sk-eras{grid-template-columns:1fr}
   .l-sicko-workshop .sk-eras li{padding-bottom:6px}
-  .l-sicko-workshop .sk-switch{height:200svh}
+  .l-sicko-workshop .sk-switch{height:175svh}
   .l-sicko-workshop .sk-stage .sk-hud{--o:64px;width:26px;height:26px}
   .l-sicko-workshop .sk-scale{display:none}
   .l-sicko-workshop .sk-mon-track::after{height:90svh}
@@ -1318,6 +1322,16 @@ html[data-theme=sicko] .gate-go{font-weight:800;letter-spacing:.08em}
   100%{opacity:0;background-position:0 0,0 0}
 }
 .l-sicko-workshop .sk-wg::before,.l-sicko-workshop .sk-wg::after{animation-timing-function:steps(1,end)}
+/* phones: the same glitch from compositor-only properties: the background jumps in sideways
+   in stutters, and the scan bars jitter by translate instead of repainting */
+@supports (animation-timeline: view()){
+  @media (hover:none),(max-width:760px){
+    .l-sicko-workshop .sk-wg::before{animation-name:sk-gwipe-m}
+    .l-sicko-workshop .sk-wg::after{top:-24px;bottom:-24px;will-change:translate,opacity;animation-name:sk-gbars-m}
+  }
+}
+@keyframes sk-gwipe-m{0%{translate:-100% 0}10%{translate:-62% 0}18%{translate:-80% 0}28%{translate:-35% 0}38%{translate:-52% 0}50%{translate:-12% 0}62%{translate:-24% 0}74%{translate:4% 0}84%{translate:-3% 0}92%,100%{translate:0 0}}
+@keyframes sk-gbars-m{0%{opacity:0;translate:0 0}10%{opacity:1;translate:-14px 7px}30%{opacity:.85;translate:18px -13px}50%{opacity:1;translate:-22px 17px}70%{opacity:.6;translate:9px -5px}88%{opacity:.25;translate:0 9px}100%{opacity:0;translate:0 0}}
 
 /* ---------- hero title: MODE ⇄ WORKSHOP glitch (RGB split + slice jitter on each cut) ---------- */
 .l-sicko-workshop .sk-glitch .sk-tcv{animation:sk-tglitch .42s steps(1,end)}
@@ -1353,10 +1367,9 @@ html.is-touch .l-sicko-workshop .sk-glitch .sk-tcv,html.lite .l-sicko-workshop .
 .l-sicko-workshop .sk-tape.v2{rotate:calc(78deg + var(--xp,.5) * 5deg);translate:calc(4vw + var(--xp,.5) * 22vw) 0}
 .l-sicko-workshop .sk-tape.v1,.l-sicko-workshop .sk-tape.v2{z-index:1}
 .l-sicko-workshop .sk-tape.h2{z-index:2}
-.l-sicko-workshop .sk-tr{display:flex;align-items:center;flex:none;width:max-content;gap:.7em;padding-inline:.35em;white-space:nowrap;
+.l-sicko-workshop .sk-tr{display:flex;align-items:center;flex:none;width:max-content;gap:.5em;padding-inline:.25em;white-space:nowrap;
   font:900 clamp(22px,3.4vw,42px)/1 var(--display);font-stretch:125%;letter-spacing:-.01em;text-transform:uppercase;
   animation:sk-marq 26s linear infinite;will-change:transform}
-.l-sicko-workshop .sk-tr i{font-style:normal;font-family:'VT323',monospace;font-weight:400;opacity:.8}
 .l-sicko-workshop .sk-tape.h2 .sk-tr,.l-sicko-workshop .sk-tape.v1 .sk-tr{font-family:'VT323',monospace;font-weight:400;font-stretch:100%;font-size:clamp(26px,4vw,50px);letter-spacing:.02em}
 .l-sicko-workshop .sk-tape.rv .sk-tr{animation-direction:reverse}
 .l-sicko-workshop .sk-tape.v .sk-tr{animation-duration:20s}

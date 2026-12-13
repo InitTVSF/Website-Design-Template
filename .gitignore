@@ -1,8 +1,4 @@
 inspo/
 
 # Soundtrack / clips for the Sicko Mode theme: supplied locally, never committed
-assets/sicko/*.mp3
-assets/sicko/*.m4a
-assets/sicko/*.ogg
-assets/sicko/*.wav
-assets/sicko/*.mp4
+

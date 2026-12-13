@@ -3,13 +3,13 @@
    two scroll-driven transitions between them, like a song that switches
    beats. Theme data: themes-sicko-workshop.js. CSS: .l-sicko-workshop in styles.css.
 
-   Sound (all optional):
-     file mode   plays theme.media.track. Each era loops its own cue
-                 segment; crossing a beat switch tape-stops and jumps.
-     synth mode  no file → an original beat synthesized in the browser,
-                 with a different pattern per era.
-     silent      visuals still pulse on an internal clock.
-   Kicks (from the synth, or detected in the file) drive the --kick pulse.
+   Sound: the only music is your file, theme.media.track. Each era loops its own cue
+   segment; crossing a beat switch tape-stops and jumps to the next one.
+     file mode   Web Audio: kicks detected in the track drive the --kick pulse,
+                 the hero's match cuts and the mosh bursts.
+     basic mode  no Web Audio, or opened from disk (no CORS): plain <audio>;
+                 the visuals keep their own clock.
+     no file     silent; visuals still pulse on an internal clock.
    ===================================================================== */
 (function () {
   const KEY = 'sicko-workshop';
@@ -54,10 +54,19 @@
   const diff = (words, cls = '') => `<span class="sk-diff ${cls}" aria-hidden="true">${words.map((w, i) =>
     `<span class="sk-dw" style="--i:${i}"><span class="sk-ink">${w}</span><span class="sk-glow">${w}</span></span>`).join('')}</span>`;
 
+  /* a "#" made of four crossing tapes, each running an endless hashtag marquee.
+     On scroll the pairs spread apart and the whole # zooms out (CSS scroll timeline). */
+  const hashX = (k, tags) => {
+    const row = tags.map((x) => `<span>${x}</span><i>✦</i>`).join('');
+    const tape = (c) => `<div class="sk-tape ${c}"><div class="sk-tr">${row}${row}${row}${row}</div></div>`;
+    return `<div class="sk-x sk-x${k}" aria-hidden="true"><div class="sk-hash">${tape('h h1')}${tape('h h2 rv')}${tape('v v1 rv')}${tape('v v2')}</div></div>`;
+  };
+
   const hud = '<i class="sk-hud tl"></i><i class="sk-hud tr"></i><i class="sk-hud bl"></i><i class="sk-hud br"></i>';
 
   function render(t, S, { esc, pad }) {
     const W = t.workshop, nm = t.name, E = W.eras;
+    const tags = [`#${nm.join('')}`, '#WORKSHOP', ...E.map((e) => `#${e.year}`), '#BEATSWITCH', '#OLDTONEW', '#REBUILD', '#SHOWCASE'].map((x) => esc(x.toUpperCase()));
     const sideList = (sd) => `<div class="sk-side">
       <p class="sk-vt sk-side-h">SIDE ${esc(sd.side)} · ${esc(sd.day)} · ${esc(sd.title)}</p>
       <ol>${sd.items.map(([tm, ti, no], i) => `<li><span class="sk-vt">${pad(i + 1)}</span><time>${esc(tm)}</time><b>${esc(ti)}</b><small>${esc(no)}</small></li>`).join('')}</ol>
@@ -94,10 +103,10 @@
   <div class="sk-hero-in">
     <div class="sk-hero-l">
       <p class="kick mono">${esc(W.kicker)} · ${esc(S.event.dates)}</p>
-      <h1 class="sk-title"><span class="sk-sr">${esc(nm.join(' '))}</span>${diff([nm[0], nm[1], nm[0], nm[1]], 'sk-diff-hero')}</h1>
+      <h1 class="sk-title"><span class="sk-sr">${esc(nm.join(' '))} Workshop</span>${diff([nm[0], nm[1], nm[0], nm[1]], 'sk-diff-hero')}</h1>
     </div>
     <div class="sk-hero-r">
-      <figure class="sk-crt-wrap" id="crt">${crt('c0')}</figure>
+      <figure class="sk-crt-wrap" id="crt">${crt('c0')}<div class="sk-crt-face" aria-hidden="true"><canvas id="hface"></canvas></div></figure>
       <p class="tag">Rebuild the <span class="sk-rot" id="rot"><s>${esc(W.rotate[0][0])}</s> → <b>${esc(W.rotate[0][1])}</b></span></p>
       <p class="pitch">${esc(W.pitch)}</p>
       <div class="count sk-count" aria-label="Time until the workshop starts">
@@ -110,13 +119,15 @@
   <ol class="sk-eras" aria-label="The three eras">${E.map((e, i) => `<li data-e="${i}"><span class="sk-vt">ERA ${esc(e.n)}</span><b>${esc(e.year)}</b><small>${esc(e.name)}</small></li>`).join('')}</ol>
 </header>
 
-<section class="sk-sec sk-era0 g sk-w" id="about" data-era="0">
+<section class="sk-sec sk-era0 g sk-w sk-wg" id="about" data-era="0">
   <div class="in">
     <div class="sec-head"><div><p class="kick mono">Track 01 · About</p><h2 class="disp sk-h">Old tools. New tricks.</h2></div><p>${esc(E[0].line)} Then everything changed. This workshop walks through the whole change in two days.</p></div>
     <div class="sk-about">${W.about.map((a, i) => `<article class="sk-card0"><span class="sk-vt">${pad(i + 1)} · ${esc(a.k)}</span><h3 class="disp">${esc(a.t)}</h3><p>${esc(a.p)}</p></article>`).join('')}</div>
     <div class="sk-stats">${W.stats.map(([v, l]) => `<div><b class="disp">${esc(v)}</b><span class="mono">${esc(l)}</span></div>`).join('')}</div>
   </div>
 </section>
+
+${hashX(0, tags)}
 
 <section class="sk-sec sk-era0 sk-back g sk-w sk-wr" id="sides" data-era="0">
   <div class="in">
@@ -153,6 +164,8 @@
     </div>
   </div>
 </section>
+
+${hashX(1, tags)}
 
 <section class="sk-sec sk-era1 sk-monitor g sk-w sk-wr" id="monitor" data-era="1">
   <div class="in">
@@ -194,6 +207,8 @@
     <div class="sk-chips">${W.showcase.map((c) => `<article class="sk-chip"><span class="sk-pins" aria-hidden="true"></span><i class="sk-cglow" aria-hidden="true"></i><b class="mono">${esc(c.k)}</b><h3 class="disp">${esc(c.t)}</h3><p>${esc(c.p)}</p></article>`).join('')}</div>
   </div>
 </section>
+
+${hashX(2, tags)}
 
 <section class="sk-sec sk-era2 g sk-w sk-wr" id="register" data-era="2">
   <div class="in">
@@ -255,15 +270,17 @@
      pixels from a displaced spot of the previous frame (P-frame drift), while a few blocks
      refresh from the target image. m = intensity 0..1, p = which image refreshes (A → B).
      The previous frame is snapshotted ONCE into a scratch canvas: drawing a GPU canvas onto
-     itself would force a full-texture copy for every one of the ~2000 block copies. */
+     itself would force a full-texture copy for every one of the ~2000 block copies.
+     clear = the canvas is transparent (hero title): wipe each block before copying into it,
+     or the alpha would pile up. */
   const prevOf = new WeakMap();
-  function moshStep(g, cv, A, B, p, m, t, bs) {
+  function moshStep(g, cv, A, B, p, m, t, bs, clear) {
     const w = cv.width, h = cv.height;
-    if (m < 0.02) { const src = p < 0.5 ? (A || B) : (B || A); if (src) g.drawImage(src, 0, 0, w, h); return false; }
+    if (m < 0.02) { const src = p < 0.5 ? (A || B) : (B || A); if (clear) g.clearRect(0, 0, w, h); if (src) g.drawImage(src, 0, 0, w, h); return false; }
     let pv = prevOf.get(cv);
     if (!pv) { pv = document.createElement('canvas'); prevOf.set(cv, pv); }
     if (pv.width !== w || pv.height !== h) { pv.width = w; pv.height = h; }
-    const pg = pv.getContext('2d'); pg.drawImage(cv, 0, 0);
+    const pg = pv.getContext('2d'); if (clear) pg.clearRect(0, 0, w, h); pg.drawImage(cv, 0, 0);
     const cols = Math.ceil(w / bs), rows = Math.ceil(h / bs), max = bs * 1.3 * m;
     const tgt = p < 0.5 ? A : B, rate = 0.012 + (1 - m) * 0.22, bleed = B && p >= 0.35 ? m * 0.05 : 0;
     for (let by = 0; by < rows; by++) {
@@ -272,14 +289,16 @@
         const x = bx * bs;
         const dx = Math.sin(bx * 0.45 + t * 1.7 + sy0) * max;
         const dy = Math.cos(by * 0.37 - t * 1.3 + Math.sin(bx * 0.23)) * max * 0.55;
+        if (clear) g.clearRect(x, y, bs, bs);
         g.drawImage(pv, Math.min(w - bs, Math.max(0, x + dx)), Math.min(h - bs, Math.max(0, y + dy)), bs, bs, x, y, bs, bs);
         const r = Math.random();
-        if (tgt && r < rate) g.drawImage(tgt, x, y, bs, bs, x, y, bs, bs);
+        if (tgt && r < rate) { if (clear) g.clearRect(x, y, bs, bs); g.drawImage(tgt, x, y, bs, bs, x, y, bs, bs); }
         else if (r > 1 - bleed) g.drawImage(B, Math.min(w - bs, Math.max(0, x - dx * 2)), y, bs, bs, x, y, bs, bs);
       }
     }
     if (Math.random() < m * 0.6) { /* torn scanline band */
       const yy = Math.random() * (h - bs), hh = 2 + Math.random() * bs;
+      if (clear) g.clearRect(0, yy, w, hh);
       g.drawImage(pv, 0, yy, w, hh, (Math.random() - 0.5) * bs * 3 * m, yy, w, hh);
     }
     return true;
@@ -294,11 +313,8 @@
     { head: [2.2, 28, 37, 50, 52, 0.3], eye: [2, 6.5, 3.6, 12, 45], brow: [2, 8, 1.3, 12, 37], nose: [2, 3, 6, 50, 56], mouth: [2, 10, 3, 50, 69] },
     { head: [1.15, 31, 39, 50, 52, 0.38], eye: [1, 9, 2.2, 13, 45], brow: [1, 9, 0.9, 13, 38], nose: [1, 2, 7.5, 50, 56], mouth: [1, 13, 1.6, 50, 70] }
   ];
-  const faceAt = (s) => {
-    const i = Math.min(1, Math.floor(s)), f = Math.min(1, Math.max(0, s - i)), a = FACE[i], b = FACE[i + 1], o = {};
-    for (const k in a) o[k] = a[k].map((v, j) => v + (b[k][j] - v) * f);
-    return o;
-  };
+  const faceLerp = (a, b, f) => { const o = {}; for (const k in a) o[k] = a[k].map((v, j) => v + (b[k][j] - v) * f); return o; };
+  const faceAt = (s) => { const i = Math.min(1, Math.floor(s)); return faceLerp(FACE[i], FACE[i + 1], Math.min(1, Math.max(0, s - i))); };
   const sup = (n, rx, ry, cx, cy, taper = 0, k = 40) => {
     const pts = [];
     for (let i = 0; i < k; i++) {
@@ -323,17 +339,47 @@
     path(sup(mn, mrx * (1 - open * 0.15), mry * (1 + open * 3.2), mcx, mcy + open * 1.5, 0, 24));
   }
 
-  /* ---------- sound ---------- */
-  const PAT = [
-    /* era I: dusty boom-bap */
-    { bpm: 88, swing: 0.16, lp: 3200, crackle: true, kick: [0, 7, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], ohat: [], bass: [], bleep: [] },
-    /* era II: half-time trap with 808s */
-    { bpm: 150, swing: 0, lp: 16000, crackle: false, kick: [0, 6, 10], snare: [8], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], ohat: [], roll: [14, 15],
-      bass: [[0, 41.2, 0.9], [6, 41.2, 0.5], [10, 49, 0.7]], bleep: [] },
-    /* era III: bright four-on-the-floor */
-    { bpm: 124, swing: 0, lp: 18000, crackle: false, kick: [0, 4, 8, 12], clap: [4, 12], hat: [], ohat: [2, 6, 10, 14], bass: [[0, 41.2, 0.2], [8, 55, 0.2]],
-      bleep: [[0, 329.6], [3, 392], [6, 440], [8, 493.9], [11, 587.3], [14, 440]] }
-  ];
+  const TH = [[0, '#FFFFF0'], [0.18, '#FFD400'], [0.38, '#FF7A00'], [0.62, '#E0245E'], [0.85, '#5B2BB5'], [1, '#2A1A8C']];
+  /* one renderer per face canvas (the monitor's and the hero CRT's): draws the face in an era's
+     style (0 pixel · 1 thermal · 2 LED) into `out`, at out's size */
+  function faceKit() {
+    const small = document.createElement('canvas');
+    const sq = small.getContext('2d', { willReadFrequently: true });
+    return (idx, out, F, open, blink) => {
+      const FW = out.width, FH = out.height, g = out.getContext('2d'), S = Math.min(FW, FH) * 0.92;
+      const cell = S / [30, 46, 36][idx], sw = Math.ceil(FW / cell), sh = Math.ceil(FH / cell);
+      if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
+      const sc = S / 100 / cell, ox = (FW - S) / 2 / cell, oy = (FH - S) / 2 / cell;
+      sq.clearRect(0, 0, sw, sh);
+      if (idx === 0) { /* 1997: chunky pixels */
+        sq.fillStyle = '#E9E2D0'; sq.fillRect(0, 0, sw, sh);
+        drawFace(sq, F, sc, ox, oy, open, blink, { head: '#FF5A36', feat: '#2A0F1F' });
+        g.imageSmoothingEnabled = false; g.drawImage(small, 0, 0, sw * cell, sh * cell);
+        g.fillStyle = 'rgba(42,15,31,.09)'; for (let y = 0; y < FH; y += 4) g.fillRect(0, y, FW, 1);
+      } else if (idx === 1) { /* 2009: heat map, softened by upscaling a small render */
+        sq.fillStyle = '#07083A'; sq.fillRect(0, 0, sw, sh);
+        const cx = ox + 50 * sc, cy = oy + 48 * sc, gr = sq.createRadialGradient(cx, cy, 0, cx, cy, 44 * sc);
+        TH.forEach(([o, c]) => gr.addColorStop(o, c));
+        drawFace(sq, F, sc, ox, oy, open, blink, { head: gr, feat: 'rgba(43,26,140,.85)' });
+        g.imageSmoothingEnabled = true; g.drawImage(small, 0, 0, sw * cell, sh * cell);
+      } else { /* 2026: LED dot matrix */
+        drawFace(sq, F, sc, ox, oy, open, blink, { head: '#fff', feat: '#000' });
+        const d = sq.getImageData(0, 0, sw, sh).data;
+        g.fillStyle = '#04101F'; g.fillRect(0, 0, FW, FH);
+        for (const [rad, col] of [[0.62, 'rgba(42,183,255,.2)'], [0.34, '#2AB7FF']]) {
+          g.fillStyle = col; g.beginPath();
+          for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+            const i = (y * sw + x) * 4;
+            if (d[i + 3] > 120 && d[i] > 120) { const px = (x + 0.5) * cell, py = (y + 0.5) * cell; g.moveTo(px + cell * rad, py); g.arc(px, py, cell * rad, 0, 6.2832); }
+          }
+          g.fill();
+        }
+      }
+    };
+  }
+
+  /* visual pulse tempo per era, used only when kicks can't be read from the track (sound off, or plain <audio>) */
+  const PULSE = [88, 150, 124];
 
   function mount(t, S, helpers) {
     const { $, pad, store, device, haptic } = helpers;
@@ -371,6 +417,7 @@
        elsewhere this loop feeds them --in */
     const nativeWipe = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
     const wipes = nativeWipe || reduce ? [] : [...app.querySelectorAll('.sk-w')];
+    const hashes = nativeWipe || reduce ? [] : [...app.querySelectorAll('.sk-x')]; /* fallback: fed --xp */
     const label = (i) => `ERA ${E[i].n} · ${E[i].year}`;
     const setEra = (i) => {
       if (i === era) return;
@@ -392,6 +439,7 @@
       const eraTops = eraEls.map((el) => el.getBoundingClientRect().top);
       const swRects = switches.map((sw) => sw.getBoundingClientRect());
       const wipeTops = wipes.map((w) => w.getBoundingClientRect().top);
+      const hashRects = hashes.map((x) => x.getBoundingClientRect());
       const monTop = monTrack ? monTrack.getBoundingClientRect().top : 0;
       const max = document.documentElement.scrollHeight - vh;
       /* --- compute + write --- */
@@ -423,6 +471,11 @@
         const v = Math.round(Math.min(1, Math.max(0, (vh - top) / (vh * 0.7))) * 500) / 500;
         if (v !== w._in) { w._in = v; w.style.setProperty('--in', v); }
       });
+      hashes.forEach((x, k) => {
+        const r = hashRects[k]; if (r.bottom < 0 || r.top > vh) return;
+        const v = (Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)))).toFixed(3);
+        if (v !== x._xp) { x._xp = v; x.style.setProperty('--xp', v); }
+      });
       if (monTrack) {
         const q = Math.min(1, Math.max(0, (monPinTop - monTop) / monSpan));
         if (Math.abs(q * 2 - faceS) > 0.001) { faceS = q * 2; faceLabel(); }
@@ -446,8 +499,10 @@
       kickRaf = kick ? requestAnimationFrame(pulse) : 0;
     };
     let vmosh = 0;
+    const beat = { cut: null, kick: null }; /* filled in by the hero: downbeat cuts + kick moshes */
     const onKick = (strength = 1) => {
       if (reduce) return;
+      if (beat.kick) beat.kick(strength);
       vmosh = Math.max(vmosh, strength * 0.9);
       kick = Math.min(1, Math.max(kick, strength));
       if (!kickRaf) kickRaf = requestAnimationFrame(pulse);
@@ -456,25 +511,29 @@
     let clock = 0;
     const silentClock = () => {
       clearTimeout(clock);
-      if (audio.on() || reduce || document.hidden || device.touch || device.lite) return;
+      if (audio.beats() || reduce || document.hidden || device.touch || device.lite) return;
       onKick(0.55);
-      clock = setTimeout(silentClock, 60000 / PAT[era].bpm);
+      clock = setTimeout(silentClock, 60000 / PULSE[era]);
     };
 
     /* ---------- audio engine ---------- */
     const audio = (() => {
-      let ctx = null, master, filter, analyser, noise, crackleSrc, crackleGain;
-      let mode = null, playing = false, starting = false, fileOk = null, el = null, elNode = null; /* mode: synth | file (Web Audio) | basic (plain <audio>, no Web Audio) */
-      let schedTimer = 0, nextTime = 0, step = 0, bar = 0, patEra = 0, pendingEra = null, pauseUntil = 0;
-      let monRaf = 0, avg = 0, lastHit = 0, tape = 0, frame = 0, drewIdle = false;
+      let ctx = null, master, analyser;
+      let mode = null, playing = false, starting = false, fileOk = null, el = null, elNode = null; /* mode: file (Web Audio: kick detection) | basic (plain <audio>) */
+      let cors = location.protocol !== 'file:'; /* opened from disk: a CORS request would fail, so play it plainly */
+      let monRaf = 0, avg = 0, lastHit = 0, hits = 0, tape = 0, frame = 0, drewIdle = false, unsupported = false;
       const freq = new Uint8Array(512);
 
-      /* the file is only probed (metadata), never downloaded until someone presses play */
-      if (M.track && !device.saveData) {
-        el = new Audio(); el.preload = 'metadata'; el.loop = false; el.crossOrigin = 'anonymous';
+      /* your track is the only music: it's probed (metadata only) now, downloaded when someone presses play */
+      if (M.track) {
+        el = new Audio(); el.preload = 'metadata'; el.loop = false;
+        if (cors) el.crossOrigin = 'anonymous';
         el.preservesPitch = false; el.mozPreservesPitch = false; el.webkitPreservesPitch = false;
         el.addEventListener('loadedmetadata', () => { fileOk = true; info(); });
-        el.addEventListener('error', () => { fileOk = false; if (mode === 'file') { stop(); start(); } info(); });
+        el.addEventListener('error', () => {
+          if (cors && !elNode) { cors = false; el.removeAttribute('crossorigin'); el.src = M.track; el.load(); return; } /* retry without CORS */
+          fileOk = false; if (playing) stop(); info();
+        });
         el.src = M.track;
       } else fileOk = false;
 
@@ -484,84 +543,9 @@
         if (!AC) return Promise.reject(new Error('no audio'));
         ctx = new AC();
         master = ctx.createGain(); master.gain.value = 0;
-        filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 18000;
         analyser = ctx.createAnalyser(); analyser.fftSize = 1024; analyser.smoothingTimeConstant = 0.6;
-        master.connect(filter); filter.connect(analyser); analyser.connect(ctx.destination);
-        noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-        const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        master.connect(analyser); analyser.connect(ctx.destination);
         return ctx.resume();
-      };
-
-      /* --- synth voices (all original, generated on the fly) --- */
-      const env = (g, t0, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + dec); };
-      const noiseHit = (t0, type, f, q, peak, dec) => {
-        const s = ctx.createBufferSource(); s.buffer = noise;
-        const bq = ctx.createBiquadFilter(); bq.type = type; bq.frequency.value = f; bq.Q.value = q;
-        const g = ctx.createGain(); env(g, t0, 0.002, peak, dec);
-        s.connect(bq); bq.connect(g); g.connect(master); s.start(t0, Math.random() * 0.5); s.stop(t0 + dec + 0.05);
-      };
-      const kickV = (t0, long) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.setValueAtTime(160, t0); o.frequency.exponentialRampToValueAtTime(44, t0 + 0.11);
-        env(g, t0, 0.003, 0.95, long ? 0.6 : 0.32);
-        o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.9);
-      };
-      const bassV = (t0, f, dur) => {
-        const o = ctx.createOscillator(), g = ctx.createGain(), sh = ctx.createWaveShaper();
-        const c = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 2.2); } sh.curve = c;
-        o.type = 'sine'; o.frequency.setValueAtTime(f * 1.5, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + 0.06);
-        env(g, t0, 0.005, 0.55, dur);
-        o.connect(sh); sh.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.1);
-      };
-      const bleepV = (t0, f) => {
-        const o = ctx.createOscillator(), g = ctx.createGain(), bq = ctx.createBiquadFilter();
-        o.type = 'square'; o.frequency.value = f; bq.type = 'lowpass'; bq.frequency.value = 2400;
-        env(g, t0, 0.004, 0.07, 0.14);
-        o.connect(bq); bq.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.2);
-      };
-      const tapeV = (t0) => { /* the "tape stop" between eras */
-        const o = ctx.createOscillator(), g = ctx.createGain(), bq = ctx.createBiquadFilter();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t0); o.frequency.exponentialRampToValueAtTime(28, t0 + 0.45);
-        bq.type = 'lowpass'; bq.frequency.setValueAtTime(3000, t0); bq.frequency.exponentialRampToValueAtTime(120, t0 + 0.45);
-        env(g, t0, 0.01, 0.25, 0.45);
-        o.connect(bq); bq.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.55);
-      };
-      const crackle = (want) => {
-        if (want && !crackleSrc) {
-          const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0);
-          for (let i = 0; i < d.length; i++) d[i] = Math.random() < 0.0009 ? (Math.random() * 2 - 1) : (Math.random() * 2 - 1) * 0.012;
-          crackleSrc = ctx.createBufferSource(); crackleSrc.buffer = b; crackleSrc.loop = true;
-          crackleGain = ctx.createGain(); crackleGain.gain.value = 0.5;
-          crackleSrc.connect(crackleGain); crackleGain.connect(master); crackleSrc.start();
-        } else if (!want && crackleSrc) { crackleSrc.stop(); crackleSrc.disconnect(); crackleSrc = null; }
-      };
-      const applyPat = (P) => { filter.frequency.setTargetAtTime(P.lp, ctx.currentTime, 0.08); crackle(P.crackle); };
-
-      const playStep = (s, t0, P) => {
-        const has = (a) => a && a.indexOf(s) >= 0;
-        if (has(P.kick)) { kickV(t0, P.bass.length > 0 && patEra === 1); visualAt(t0, 1); }
-        if (has(P.snare)) { noiseHit(t0, 'bandpass', 1800, 0.8, 0.5, 0.17); visualAt(t0, 0.6); }
-        if (has(P.clap)) { [0, 0.012, 0.024].forEach((d) => noiseHit(t0 + d, 'bandpass', 1300, 1.2, 0.35, 0.09)); visualAt(t0, 0.5); }
-        if (has(P.hat)) noiseHit(t0, 'highpass', 7600, 0.7, s % 4 === 0 ? 0.14 : 0.08, 0.04);
-        if (P.roll && bar % 2 === 1 && has(P.roll)) { const h = 60 / P.bpm / 8; noiseHit(t0 + h, 'highpass', 7600, 0.7, 0.07, 0.03); }
-        if (has(P.ohat)) noiseHit(t0, 'highpass', 6500, 0.7, 0.12, 0.22);
-        P.bass.forEach(([st, f, d]) => { if (st === s) bassV(t0, f, d); });
-        P.bleep.forEach(([st, f]) => { if (st === s) bleepV(t0, f * (bar % 4 === 3 ? 1.335 : 1)); });
-      };
-      const visualAt = (t0, s) => { const ms = Math.max(0, (t0 - ctx.currentTime) * 1000); setTimeout(() => playing && onKick(s), ms); };
-
-      const schedule = () => {
-        while (nextTime < ctx.currentTime + 0.12) {
-          if (pendingEra !== null) {
-            if (nextTime < pauseUntil) { nextTime = pauseUntil; }
-            patEra = pendingEra; pendingEra = null; step = 0; bar = 0; applyPat(PAT[patEra]);
-          }
-          const P = PAT[patEra], spb = 60 / P.bpm / 4;
-          const sw = step % 2 ? spb * P.swing : 0;
-          playStep(step, nextTime + sw, P);
-          nextTime += spb;
-          step = (step + 1) % 16; if (!step) bar++;
-        }
       };
 
       /* --- file mode: loop the era's segment, tape-stop on switches --- */
@@ -641,7 +625,7 @@
           analyser.getByteFrequencyData(freq);
           const e = (freq[1] + freq[2] + freq[3]) / 3;
           avg = avg * 0.94 + e * 0.06;
-          if (mode === 'file' && e > avg * 1.3 && e > 110 && now - lastHit > 230) { lastHit = now; onKick(Math.min(1, e / 220)); }
+          if (mode === 'file' && e > avg * 1.3 && e > 110 && now - lastHit > 230) { lastHit = now; onKick(Math.min(1, e / 220)); if (++hits % 8 === 0 && beat.cut) beat.cut(); }
           lvl.forEach((l, i) => { l.style.transform = `scaleY(${Math.max(0.12, freq[2 + i * 18] / 255)})`; });
         }
         if (playing && el && (mode === 'file' || mode === 'basic')) { fileTick(); setText($('dock-info'), `Track · ${fmt(el.currentTime)}`); }
@@ -654,54 +638,44 @@
       const info = () => {
         const d = $('dock-info'), b = $('dock-play'), vm = $('viz-mode'), vb = $('viz-bpm');
         if (!d) return;
-        if (!playing) d.textContent = unsupported ? 'No audio here' : 'Sound off';
-        else if (mode === 'synth') d.textContent = `Beat · ${PAT[era].bpm} BPM`;
+        if (!playing) d.textContent = unsupported || fileOk === false ? 'No track found' : 'Sound off';
         b.textContent = playing ? '❚❚' : '▶';
         b.setAttribute('aria-pressed', String(playing));
         b.setAttribute('aria-label', playing ? 'Pause soundtrack' : 'Play soundtrack');
         app.classList.toggle('sk-playing', playing);
-        if (vm) vm.textContent = playing ? `SIGNAL · ${mode === 'file' ? 'TRACK' : 'SYNTH'}` : 'SIGNAL · IDLE';
-        if (vb) vb.textContent = playing && mode === 'synth' ? `${PAT[era].bpm} BPM` : mode === 'file' && playing ? 'TRACK' : '— BPM';
+        if (vm) vm.textContent = playing ? 'SIGNAL · TRACK' : 'SIGNAL · IDLE';
+        if (vb) vb.textContent = playing ? `ERA ${['I', 'II', 'III'][era]}` : '— · —';
         helpers.onAudio && helpers.onAudio();
       };
 
-      let unsupported = false;
       const fade = (to, sec) => { const g = master.gain, n = ctx.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(to, n + sec); };
-
-      const startSynth = () => {
-        mode = 'synth'; patEra = era; pendingEra = null; step = 0; bar = 0;
-        applyPat(PAT[patEra]); nextTime = ctx.currentTime + 0.08;
-        clearInterval(schedTimer); schedTimer = setInterval(schedule, 25);
-        fade(0.8, 0.6);
-      };
-      const startFile = () => {
+      const jump = () => { const sg = seg(era); if (sg && (el.currentTime < sg.start || (sg.end && el.currentTime >= sg.end))) el.currentTime = sg.start; };
+      const startFile = () => { /* Web Audio route: the analyser reads the kicks that drive the visuals */
         if (!elNode) { elNode = ctx.createMediaElementSource(el); elNode.connect(master); }
-        el.preload = 'auto';
-        const sg = seg(era); if (sg && (el.currentTime < sg.start || (sg.end && el.currentTime >= sg.end))) el.currentTime = sg.start;
-        mode = 'file'; crackle(false); filter.frequency.setTargetAtTime(18000, ctx.currentTime, 0.05);
-        return el.play().then(() => fade(M.volume || 0.85, 1.2));
+        el.preload = 'auto'; jump(); mode = 'file';
+        return el.play().then(() => { playing = true; fade(M.volume || 0.85, 1.2); });
+      };
+      const startBasic = () => { /* no Web Audio (or no CORS): plain playback, visuals keep their own clock */
+        el.preload = 'auto'; jump();
+        if (elNode && ctx) { mode = 'file'; fade(M.volume || 0.85, 0.3); } /* already routed through Web Audio */
+        else { mode = 'basic'; el.volume = M.volume || 0.85; }
+        return el.play().then(() => { playing = true; }, () => { playing = false; mode = null; });
       };
 
       const start = () => {
         if (starting || playing) return Promise.resolve(); /* a tap fires pointerdown + touchend + click */
+        if (!el || fileOk === false) { unsupported = true; info(); return Promise.resolve(); }
         starting = true;
-        return ensure().then(() => {
-          playing = true;
-          if (fileOk === false || !el) { startSynth(); return; }
-          return startFile().catch(() => { fileOk = false; startSynth(); });
-        }).catch(() => { /* no Web Audio: still play the file through a plain <audio> element */
-          if (!el || fileOk === false) { unsupported = true; playing = false; return; }
-          mode = 'basic'; el.preload = 'auto'; el.volume = M.volume || 0.85;
-          const sg = seg(era); if (sg) el.currentTime = sg.start;
-          return el.play().then(() => { playing = true; }, () => { playing = false; });
-        }).then(() => { starting = false; info(); if (playing) { startMon(); clearTimeout(clock); } else silentClock(); });
+        return (cors ? ensure().then(startFile) : Promise.reject(new Error('no cors')))
+          .catch(startBasic)
+          .then(() => { starting = false; info(); if (playing) startMon(); silentClock(); });
       };
 
       const stop = () => {
-        playing = false;
-        clearInterval(schedTimer); schedTimer = 0;
-        if (ctx && master) { fade(0, 0.25); crackle(false); }
-        if (el && !el.paused) setTimeout(() => { if (!playing) el.pause(); }, 260);
+        playing = false; cancelAnimationFrame(tape); tape = 0;
+        if (ctx && master) fade(0, 0.25);
+        if (el && !el.paused) { if (mode === 'basic') el.pause(); else setTimeout(() => { if (!playing) el.pause(); }, 260); }
+        if (el) el.playbackRate = 1;
         mode = null; info(); silentClock();
       };
 
@@ -710,15 +684,15 @@
         toggle: () => { if (playing) { store.set('ev-sound', '0'); stop(); } else { store.set('ev-sound', '1'); start(); } },
         start, stop,
         running: () => !ctx || ctx.state === 'running',
+        beats: () => playing && mode === 'file' && !!ctx && ctx.state === 'running', /* are kicks being read from the track? */
         resume: () => { if (ctx) ctx.resume().catch(() => {}); },
         era: (i) => {
           if (!playing) { info(); silentClock(); return; }
-          if (mode === 'synth') { tapeV(ctx.currentTime); pendingEra = i; pauseUntil = ctx.currentTime + 0.5; }
-          else if (mode === 'file' || mode === 'basic') tapeTo(i);
+          tapeTo(i);
           setTimeout(info, 520);
         },
         kill: () => {
-          playing = false; clearInterval(schedTimer); cancelAnimationFrame(monRaf); cancelAnimationFrame(tape);
+          playing = false; cancelAnimationFrame(monRaf); cancelAnimationFrame(tape);
           if (el) { el.pause(); el.removeAttribute('src'); el.load(); }
           if (ctx) ctx.close().catch(() => {});
         }
@@ -739,7 +713,7 @@
       const frame = (hot) => {
         const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
         const q = c.getContext('2d'), W = c.width, H = c.height;
-        if (hot) { const gr = q.createRadialGradient(W / 2, H * 0.55, 0, W / 2, H * 0.55, Math.max(W, H) * 0.65); gr.addColorStop(0, '#2A1A8C'); gr.addColorStop(1, '#07083A'); q.fillStyle = gr; } else q.fillStyle = '#E9E2D0';
+        if (hot) { const gr = q.createRadialGradient(W / 2, H * 0.55, 0, W / 2, H * 0.55, Math.max(W, H) * 0.65); gr.addColorStop(0, '#2A1A8C'); gr.addColorStop(1, '#07083A'); q.fillStyle = gr; } else q.fillStyle = '#14100E';
         q.fillRect(0, 0, W, H);
         const cw = Math.min(innerHeight * 0.62, innerWidth * 0.78) * scale, ch = cw * 430 / 400;
         q.drawImage(hot ? IB : IA, (W - cw) / 2, (H - ch) / 2, cw, ch);
@@ -784,45 +758,12 @@
       const fg = faceCv.getContext && faceCv.getContext('2d', { alpha: false });
       if (!fg) return;
       const mk = () => document.createElement('canvas');
-      const frames = [mk(), mk()], small = mk();
-      const sq = small.getContext('2d', { willReadFrequently: true });
+      const frames = [mk(), mk()], render = faceKit();
       let FW = 0, FH = 0, raf = 0, visible = false, ft = 0, fcount = 0, blinkUntil = 0, nextBlink = 2500, sig = '';
       const size = () => {
         const k = device.mobile ? 1 : 0.85;
         FW = Math.max(80, Math.round(faceCv.clientWidth * k)); FH = Math.max(80, Math.round(faceCv.clientHeight * k));
         faceCv.width = FW; faceCv.height = FH; frames.forEach((c) => { c.width = FW; c.height = FH; });
-      };
-      const TH = [[0, '#FFFFF0'], [0.18, '#FFD400'], [0.38, '#FF7A00'], [0.62, '#E0245E'], [0.85, '#5B2BB5'], [1, '#2A1A8C']];
-      const render = (idx, out, F, open, blink) => {
-        const g = out.getContext('2d'), S = Math.min(FW, FH) * 0.92;
-        const cell = S / [30, 46, 36][idx], sw = Math.ceil(FW / cell), sh = Math.ceil(FH / cell);
-        if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
-        const sc = S / 100 / cell, ox = (FW - S) / 2 / cell, oy = (FH - S) / 2 / cell;
-        sq.clearRect(0, 0, sw, sh);
-        if (idx === 0) { /* 1997: chunky pixels */
-          sq.fillStyle = '#E9E2D0'; sq.fillRect(0, 0, sw, sh);
-          drawFace(sq, F, sc, ox, oy, open, blink, { head: '#FF5A36', feat: '#2A0F1F' });
-          g.imageSmoothingEnabled = false; g.drawImage(small, 0, 0, sw * cell, sh * cell);
-          g.fillStyle = 'rgba(42,15,31,.09)'; for (let y = 0; y < FH; y += 4) g.fillRect(0, y, FW, 1);
-        } else if (idx === 1) { /* 2009: heat map, softened by upscaling a small render */
-          sq.fillStyle = '#07083A'; sq.fillRect(0, 0, sw, sh);
-          const cx = ox + 50 * sc, cy = oy + 48 * sc, gr = sq.createRadialGradient(cx, cy, 0, cx, cy, 44 * sc);
-          TH.forEach(([o, c]) => gr.addColorStop(o, c));
-          drawFace(sq, F, sc, ox, oy, open, blink, { head: gr, feat: 'rgba(43,26,140,.85)' });
-          g.imageSmoothingEnabled = true; g.drawImage(small, 0, 0, sw * cell, sh * cell);
-        } else { /* 2026: LED dot matrix */
-          drawFace(sq, F, sc, ox, oy, open, blink, { head: '#fff', feat: '#000' });
-          const d = sq.getImageData(0, 0, sw, sh).data;
-          g.fillStyle = '#04101F'; g.fillRect(0, 0, FW, FH);
-          for (const [rad, col] of [[0.62, 'rgba(42,183,255,.2)'], [0.34, '#2AB7FF']]) {
-            g.fillStyle = col; g.beginPath();
-            for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
-              const i = (y * sw + x) * 4;
-              if (d[i + 3] > 120 && d[i] > 120) { const px = (x + 0.5) * cell, py = (y + 0.5) * cell; g.moveTo(px + cell * rad, py); g.arc(px, py, cell * rad, 0, 6.2832); }
-            }
-            g.fill();
-          }
-        }
       };
       const loop = (now) => {
         raf = 0; if (!visible || !FW) return;
@@ -847,6 +788,179 @@
       offs.push(() => { cancelAnimationFrame(raf); clearTimeout(rt); });
     })();
     measureMon();
+
+    /* ---------- hero: the title match-cuts between the three eras' looks (1997 print · 2009 thermal ·
+       2026 LED) on every 2nd downbeat and datamoshes into each new look; kicks add small moshes.
+       The CRT on the right shows the monitor's face, morphing to the same era on each cut. ---------- */
+    (() => {
+      const hero = $('top'), diffEl = hero.querySelector('.sk-diff-hero');
+      const lines = diffEl ? [...diffEl.querySelectorAll('.sk-ink')] : [];
+      const faceWrap = hero.querySelector('.sk-crt-face'), hf = $('hface');
+      if (reduce || !lines.length) return; /* reduced motion: the static DOM title + boot screen stay */
+      const tc = document.createElement('canvas');
+      const tg = tc.getContext && tc.getContext('2d');
+      if (!tg) return;
+      tc.className = 'sk-tcv'; tc.setAttribute('aria-hidden', 'true');
+      const hg = hf && hf.getContext('2d', { alpha: false });
+      const renderFace = faceKit(), mk = () => document.createElement('canvas');
+      const looks = [[mk(), mk(), mk()], [mk(), mk(), mk()]], ff = [mk(), mk()]; /* [word][look] */
+      const ALT = 'WORKSHOP', ALT_FONT = "400 100px 'VT323',monospace"; /* lines 2 + 4 glitch MODE → WORKSHOP in a pixel font */
+      let wd = 0, fromC = null, curC = null, altM = null, glitchT = 0;
+      const ALPHA = [1, 1, 0.5, 0.26]; /* the diffusion stack: lines 3 and 4 are fading echoes */
+      const CUT_MS = 560;
+      let cur = 0, tm = 0, tt = 0, raf = 0, visible = true, ready = false, lastCut = performance.now();
+      let fa = 0, fb = 0, fp = 1, fstart = 0, blinkUntil = 0, fsig = '', fcount = 0, blinkT = 0;
+      let k = 1, pad = 0, fs = 100, font = '', ls = '', fg = '#2A0F1F', acc = '#FF5A36', geo = [], bs = 12;
+
+      /* draw each line exactly where the DOM text sits (measured with a Range), scaled to device px.
+         alt: the MODE lines read WORKSHOP instead, in the pixel font, stretched to the same box */
+      const drawLines = (q, sc, fn, alt) => geo.forEach((L, i) => {
+        q.save();
+        q.textBaseline = 'alphabetic'; q.textAlign = 'left';
+        if (alt && i % 2 && altM) {
+          q.setTransform(sc * altM.sx, 0, 0, sc * L.asc / altM.asc, sc * (pad + geo[0].x), sc * (pad + L.base));
+          q.font = ALT_FONT; if ('letterSpacing' in q) q.letterSpacing = '0px';
+          fn(q, i, ALT);
+        } else {
+          q.setTransform(sc * L.sx, 0, 0, sc, sc * (pad + L.x), sc * (pad + L.base));
+          q.font = font; if ('fontStretch' in q) q.fontStretch = 'expanded'; if (ls && 'letterSpacing' in q) q.letterSpacing = ls;
+          fn(q, i, L.text);
+        }
+        q.restore();
+      });
+      const measure = () => {
+        const cs = getComputedStyle(lines[0]);
+        fs = parseFloat(cs.fontSize) || 100;
+        font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+        ls = cs.letterSpacing && cs.letterSpacing !== 'normal' ? cs.letterSpacing : '';
+        fg = cs.color; acc = getComputedStyle(diffEl.querySelector('.sk-glow')).color;
+        const dr = diffEl.getBoundingClientRect(), s = dr.width / (diffEl.offsetWidth || 1) || 1; /* undo the kick scale */
+        const q = tg; q.save(); q.setTransform(1, 0, 0, 1, 0, 0);
+        q.font = font; if ('fontStretch' in q) q.fontStretch = 'expanded'; if (ls && 'letterSpacing' in q) q.letterSpacing = ls;
+        geo = lines.map((el) => {
+          const r = document.createRange(); r.selectNodeContents(el);
+          const rr = r.getBoundingClientRect(), text = el.textContent, mt = q.measureText(text);
+          const desc = mt.fontBoundingBoxDescent || fs * 0.22, w = (rr.width / s) || mt.width;
+          return { text, x: (rr.left - dr.left) / s, base: (rr.bottom - dr.top) / s - desc, sx: mt.width ? w / mt.width : 1, w, asc: mt.actualBoundingBoxAscent || fs * 0.72 };
+        });
+        q.font = ALT_FONT; if ('letterSpacing' in q) q.letterSpacing = '0px';
+        const am = q.measureText(ALT), wmax = Math.max(...geo.map((L) => L.w));
+        altM = am.width ? { sx: wmax / am.width, asc: am.actualBoundingBoxAscent || 62 } : null;
+        q.restore();
+      };
+      const look0 = (c, alt) => { /* 1997 print: low-res, two inks slightly out of register */
+        const d = Math.max(2, Math.round(fs * k / 30)), sm = mk();
+        sm.width = Math.ceil(c.width / d); sm.height = Math.ceil(c.height / d);
+        drawLines(sm.getContext('2d'), k / d, (q, i, txt) => {
+          q.globalAlpha = ALPHA[i]; q.fillStyle = acc; q.fillText(txt, fs * 0.035, fs * 0.028);
+          q.fillStyle = fg; q.fillText(txt, 0, 0);
+        }, alt);
+        const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(sm, 0, 0, sm.width * d, sm.height * d);
+      };
+      const look1 = (c, alt) => { /* 2009 thermal: heat ramp + glow */
+        drawLines(c.getContext('2d'), k, (q, i, txt) => {
+          const gr = q.createLinearGradient(0, -fs * 0.74, 0, fs * 0.04);
+          TH.forEach(([o, col]) => gr.addColorStop(o, col));
+          q.globalAlpha = ALPHA[i]; q.shadowColor = 'rgba(255,122,0,.6)'; q.shadowBlur = fs * k * 0.09;
+          q.fillStyle = gr; q.fillText(txt, 0, 0);
+        }, alt);
+      };
+      const look2 = (c, alt) => { /* 2026 LED: dot matrix sampled from a tiny render */
+        const cell = Math.max(3, fs * k / 21), sm = mk(), sw = Math.ceil(c.width / cell), sh = Math.ceil(c.height / cell);
+        sm.width = sw; sm.height = sh;
+        const sq = sm.getContext('2d', { willReadFrequently: true });
+        drawLines(sq, k / cell, (q, i, txt) => { q.globalAlpha = ALPHA[i]; q.fillStyle = '#fff'; q.fillText(txt, 0, 0); }, alt);
+        const d = sq.getImageData(0, 0, sw, sh).data, q = c.getContext('2d');
+        const buckets = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+        for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+          const a = d[(y * sw + x) * 4 + 3];
+          if (a > 50) { const px = (x + 0.5) * cell, py = (y + 0.5) * cell, b = buckets[Math.min(3, a >> 6)]; b.moveTo(px + cell * 0.4, py); b.arc(px, py, cell * 0.4, 0, 6.2832); }
+        }
+        q.shadowColor = 'rgba(42,183,255,.75)'; q.shadowBlur = cell * 0.9; q.fillStyle = '#1E9BFF';
+        buckets.forEach((b, i) => { q.globalAlpha = [0.22, 0.42, 0.7, 1][i]; q.fill(b); });
+      };
+      const show = () => { curC = looks[wd][cur]; tg.clearRect(0, 0, tc.width, tc.height); tg.drawImage(curC, 0, 0); };
+      const size = () => {
+        measure();
+        pad = fs * 0.08; k = Math.min(window.devicePixelRatio || 1, device.mobile ? 1.5 : 1.25);
+        const W = diffEl.offsetWidth + pad * 2, H = diffEl.offsetHeight + pad * 2;
+        Object.assign(tc.style, { left: -pad + 'px', top: -pad + 'px', width: W + 'px', height: H + 'px' });
+        tc.width = Math.round(W * k); tc.height = Math.round(H * k);
+        bs = Math.max(6, Math.round(tc.width / 36));
+        looks.forEach((set, a) => set.forEach((c, i) => { c.width = tc.width; c.height = tc.height; [look0, look1, look2][i](c, a === 1); }));
+        tm = 0; show();
+        if (hg) {
+          hf.width = Math.max(60, Math.round(hf.clientWidth)); hf.height = Math.max(40, Math.round(hf.clientHeight));
+          ff.forEach((c) => { c.width = hf.width; c.height = hf.height; }); fsig = '';
+        }
+      };
+
+      const face = (now) => { /* returns true while it still needs frames */
+        const pending = fp < 1 || kick > 0.04 || now < blinkUntil;
+        if (device.mobile && (fcount++ & 1)) return pending; /* 30 fps on phones */
+        if (fp < 1) fp = Math.min(1, (now - fstart) / CUT_MS);
+        const blink = now < blinkUntil, open = Math.round(kick * 10) / 10, e = fp * fp * (3 - 2 * fp);
+        const key = `${fb}|${fp}|${open}|${blink}`;
+        if (key === fsig) return pending;
+        fsig = key;
+        const F = faceLerp(FACE[fa], FACE[fb], e);
+        if (fp >= 1) { renderFace(fb, ff[0], F, open, blink); hg.drawImage(ff[0], 0, 0); }
+        else { renderFace(fa, ff[0], F, open, blink); renderFace(fb, ff[1], F, open, blink); moshStep(hg, hf, ff[0], ff[1], fp, Math.pow(Math.sin(Math.PI * fp), 0.9), tt, Math.max(4, Math.round(hf.width / 24))); }
+        return true;
+      };
+      const loop = (now) => {
+        raf = 0; if (!visible || !ready || document.hidden) return;
+        let busy = false;
+        if (tm > 0) {
+          tt += 0.016;
+          moshStep(tg, tc, fromC, curC, 1, Math.min(1, tm), tt, bs, true);
+          tm *= device.touch ? 0.86 : 0.91;
+          if (tm < 0.03) { tm = 0; show(); } else busy = true;
+        }
+        if (hg && face(now)) busy = true;
+        if (busy) raf = requestAnimationFrame(loop);
+      };
+      const poke = () => { if (!raf && ready && visible) raf = requestAnimationFrame(loop); };
+
+      const cut = () => {
+        if (!ready || !visible || document.hidden) return;
+        lastCut = performance.now();
+        fromC = curC; cur = (cur + 1) % 3; wd ^= 1; curC = looks[wd][cur]; tm = 1;
+        fa = fb; fb = cur; fp = 0; fstart = lastCut;
+        diffEl.dataset.look = cur; diffEl.dataset.word = wd;
+        diffEl.classList.remove('sk-glitch'); void diffEl.offsetWidth; diffEl.classList.add('sk-glitch'); /* RGB-split slice jitter */
+        clearTimeout(glitchT); glitchT = setTimeout(() => diffEl.classList.remove('sk-glitch'), 420);
+        poke();
+      };
+      beat.cut = cut;
+      beat.kick = (s) => {
+        if (!ready || !visible) return;
+        if (!device.touch && !device.lite && s >= 0.6 && tm < 0.3) { fromC = curC; tm = 0.32 * s; } /* small mosh on the kick (desktop) */
+        poke();
+      };
+      /* no real downbeats (silent, or the plain <audio> fallback): cut on a timer instead */
+      every(() => {
+        const gap = audio.beats() ? 7000 : 3200;
+        if (performance.now() - lastCut > gap) cut();
+      }, 400);
+      const blinker = () => { blinkUntil = performance.now() + 130; poke(); blinkT = setTimeout(blinker, 2500 + Math.random() * 3000); };
+
+      const fontsIn = document.fonts && document.fonts.load ? Promise.all([document.fonts.ready, document.fonts.load(ALT_FONT, ALT).catch(() => {})]) : Promise.resolve();
+      fontsIn.then(() => {
+        if (!diffEl.isConnected) return;
+        diffEl.appendChild(tc);
+        size(); ready = true;
+        diffEl.classList.add('sk-cv');
+        if (hg) { faceWrap.classList.add('on'); blinkT = setTimeout(blinker, 1800); }
+        poke();
+      }).catch(() => {});
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; poke(); }));
+        io.observe(hero); offs.push(() => io.disconnect());
+      }
+      let rt = 0; on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (ready) size(); }, 180); });
+      offs.push(() => { cancelAnimationFrame(raf); clearTimeout(rt); clearTimeout(blinkT); clearTimeout(glitchT); beat.cut = beat.kick = null; });
+    })();
     on($('dock-play'), 'click', () => { haptic(10); audio.toggle(); });
 
     /* the gate's Enter click (or any first gesture after choosing sound) starts the soundtrack */

@@ -1,0 +1,7 @@
+# Never upload local-only material with the Vercel CLI
+inspo/
+assets/sicko/*.mp3
+assets/sicko/*.m4a
+assets/sicko/*.ogg
+assets/sicko/*.wav
+assets/sicko/*.mp4

@@ -7,13 +7,13 @@
    AUDIO
    media.track  a song file you supply (e.g. assets/sicko/track.mp3).
                 It is git-ignored on purpose: do not commit or deploy a
-                song you do not hold the rights to. If the file is missing,
-                the page plays its own synthesized beat instead.
+                song you do not hold the rights to. It is the only music:
+                if the file is missing, the page stays silent (the visuals
+                still pulse on their own clock).
    media.cues   one segment per era, in seconds. While a visitor is in an
                 era, that segment loops; crossing a beat switch jumps to the
-                next segment with a tape-stop effect. The values below are
-                rough guesses: play your copy, watch the time readout in the
-                sound dock (bottom-left) and set them to the real switches.
+                next segment with a tape-stop effect. The values below were
+                measured from the local track (see the note next to them).
    media.video  optional muted clip (your own or licensed) shown in the
                 monitor section instead of the code-drawn visualizer.
    ===================================================================== */
@@ -35,10 +35,15 @@
 
     media: {
       track: 'assets/sicko/track.mp3',
+      /* Measured from assets/sicko/track.mp3 (bass envelope + onsets): beat switch 1 is the first
+         bass hit at 60.8 s after a near-silent gap (59.6–60.5 s); beat switch 2 is the hit at 165.8 s
+         after the breakdown (bass drops out at 154.2 s). Each era loops its own part, ending just before
+         the gap, and crossing a switch on the page tape-stops straight onto the song's new beat.
+         Different file? Re-measure, or tune by ear with the time readout in the sound dock. */
       cues: [
-        { start: 0, end: 58 },     /* era I   · beige   (rough guess, tune by ear) */
-        { start: 58, end: 150 },   /* era II  · thermal (rough guess, tune by ear) */
-        { start: 150, end: 240 }   /* era III · signal  (rough guess, tune by ear) */
+        { start: 0, end: 59.5 },       /* era I   · beige:   intro + first beat */
+        { start: 60.75, end: 153.8 },  /* era II  · thermal: from the first switch to the breakdown */
+        { start: 165.8, end: 310 }     /* era III · signal:  from the second switch to the fade-out */
       ],
       volume: 0.85,
       video: null                  /* e.g. { src: 'assets/sicko/amv.mp4', poster: 'assets/sicko/amv.jpg' } */

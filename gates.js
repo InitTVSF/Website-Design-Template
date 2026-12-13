@@ -20,6 +20,7 @@
                 'glitch'   RGB-split flicker, then gone
                 'crt'      old TV switching off
                 'slash'    cut diagonally in two
+                'mosh'     datamosh melt (blocks tear and smear away)
               default: 'curtain' (Type 1), 'glitch' (Type 2)
      scramble true = title decodes from random characters on open
 
@@ -44,5 +45,8 @@ window.GATES = {
   doom:   { kicker: 'Latveria Hacks · Decree No. 01', title: 'DOOMSDAY', sub: 'A transmission from the throne. Turn your sound up.', enter: 'Kneel & enter', mute: 'Enter in silence', glyph: '✠', style: 'shutter' },
   ultron: { kicker: 'Packet 7F-3A · Incoming', title: 'ULTRON', sub: 'No strings on this transmission.', enter: 'Cut the strings', mute: 'Receive without audio', glyph: '01', style: 'glitch', scramble: true },
   aot:    { kicker: '調査兵団 · Expedition No. 01', title: 'BEYOND THE WALLS', sub: 'What lies past the wall is yours to build.', enter: 'Open the gate', mute: 'March in silence', glyph: '自由', style: 'shutter' },
-  kny:    { kicker: '最終選別 · Mount Fujikasane', title: 'FINAL SELECTION', sub: 'Survive the night. Build something before sunrise.', enter: 'Draw your blade', mute: 'Enter without sound', glyph: '滅', style: 'slash' }
+  kny:    { kicker: '最終選別 · Mount Fujikasane', title: 'FINAL SELECTION', sub: 'Survive the night. Build something before sunrise.', enter: 'Draw your blade', mute: 'Enter without sound', glyph: '滅', style: 'slash' },
+
+  /* ---------- Sicko Workshop (beat switch + soundtrack) ---------- */
+  sicko:  { kicker: 'C:\\> RUN SICKO.EXE · 1997 → 2026', title: 'SICKO MODE', sub: 'Two days, three eras, one showcase. Turn your sound up.', enter: 'Press play', mute: 'Enter on mute', glyph: '⏻', style: 'mosh', scramble: true }
 };

@@ -9,6 +9,16 @@ A static site (plain HTML, CSS and JS, with no build step). A floating bar at th
 | Type 1 | Long-scroll fest page | Hyakki Hack, Treasure Tech Hunt, Code Escape, Hanami Hack, Oni CTF, Paper Prototype, Render Night, Hack the Archive, Robo Rōnin, Prompt Wars, Cipher Night |
 | Type 2 · poster template | Character-led page: poster hero, command terminal, dossier, schedule as code, side quests | Doomsday, Ultron |
 | Type 2 · manga template | Manga-volume page: book spine, panel-grid hero, radar dossier, chapter contents, roster, collage, trading-card pass | Attack on Titan, Demon Slayer |
+| Sicko Workshop (`sicko-workshop`) | Workshop showcase in three eras (1997 beige → 2009 thermal → 2026 LED), with scroll-driven beat switches and a soundtrack | Sicko Mode |
+
+### Sicko Workshop (`?theme=sicko`)
+A workshop page that moves from old tech to new as you scroll. It has three eras, and every transition is tied to the scroll position:
+- **Section wipes:** every section boundary sweeps the new colour in behind a red/blue split line. CSS scroll timelines drive it where supported, with a light JS fallback elsewhere. Section titles datamosh from a pixel font into the display font.
+- **Beat switch 01 (datamosh):** the beige CRT melts into its thermal-camera version, block by block, as you scroll.
+- **Beat switch 02 (match cut):** the thermal and LED versions of the title share the same framing and one continuous zoom, with a single hard cut in the middle.
+- **Monitor (pinned):** an original code-drawn face morphs 1997 pixel → 2009 thermal → 2026 LED as you scroll and lip-syncs to the kick. The signal screen datamoshes on every beat, using your clip if `media.video` is set.
+- **Soundtrack:** put a song you have the rights to at `assets/sicko/track.mp3`. It is git-ignored, so never commit or deploy a commercial recording. Each era loops its own segment (`media.cues` in `themes-sicko-workshop.js`), and crossing a beat switch tape-stops into the next one. Without a file, the page synthesizes its own beat (88 → 150 → 124 BPM). The dock at the bottom left shows the playback time, so you can set the cues by ear. Serve over http (`npx serve .`), because the audio analyser does not work from `file://`.
+- **Phones:** only transform and opacity animate while you scroll. Touch devices get no backdrop blur, no animated grain, a 30 fps face, an idle visualizer and smaller datamosh buffers. Reduced motion turns every effect into a plain cut.
 
 ### Type 2 side quests (7 per character, saved per browser)
 Read the dossier · tap the portrait 3 times · type the secret command · reveal a redacted line · solve the cipher · Konami code (↑↑↓↓←→←→BA, or tap the sigil 7 times on a phone) · beat 300 ms in the reflex trial. Completing all seven shows a reward code.
@@ -35,6 +45,8 @@ event-site/
   content.js          event details: dates, tracks, prizes, FAQ, form endpoint
   themes.js           all designs. Add new ones in the marked slot at the bottom
   layouts/type1.js    Design Type 1 layout
+  layouts/sicko-workshop.js  Sicko Workshop layout (beat switches, datamosh, face morph, soundtrack)
+  themes-sicko-workshop.js   Sicko Workshop theme data, workshop copy and media cues
   layouts/_template.js  starting point for Type 2, 3 … (not loaded)
   styles.css          shared styles + a marked section for type-specific CSS
   app.js              core: applies the theme, renders its type, draws the bar
@@ -72,7 +84,7 @@ vercel --prod   # production
 - Use the bar at the bottom: ‹ › steps through every design. The chip shows its type.
 - On a keyboard, `[` and `]` cycle through the themes.
 - Link straight to a theme with `?theme=` plus its id, for example `?theme=escape`.
-  Ids: `hyakki treasure escape hanami onictf paper render archive robo prompt cipher`
+  Ids: `hyakki treasure escape hanami onictf paper render archive robo prompt cipher doom ultron aot kny sicko`
 - Add `?bar=0` to a link to hide the bar, which is useful when sharing a single design.
 
 ## Going live with one theme

@@ -253,7 +253,7 @@ footer{background:var(--bg2);border-top:max(var(--bw),1px) solid var(--acc);padd
 /* ---------- layout-specific styles ----------
    Type 1 uses the shared rules above.
    Add styles for new design types here, scoped to their root, e.g.
-   .l-type3 .hero{ … }
+   .l-sicko-workshop .hero{ … }
    ------------------------------------------- */
 
 /* ===================== TYPE 2 · character-led ===================== */
@@ -902,3 +902,374 @@ html.is-touch .gate-hint{display:none}
   .gate.out,.gate--glitch.out,.gate--crt.out{animation:none;opacity:0;transition:opacity .3s ease;translate:none;clip-path:none}
   .gate--slash::after{display:none}
 }
+
+/* =====================================================================
+   SICKO-WORKSHOP · "Beat switch" (layouts/sicko-workshop.js, themes-sicko-workshop.js)
+   Three eras with their own palettes. Each era section re-declares the
+   theme tokens, so shared pieces (.btn, form, details) follow along.
+   --kick (0..1) pulses on every kick of the soundtrack (or the silent clock).
+   --p    (0..1) is a beat switch's scroll progress.
+   ===================================================================== */
+/* Per-frame variables do NOT inherit: setting them on a container would restyle its whole
+   subtree every frame. JS writes them straight onto the elements that read them. */
+@property --kick{syntax:'<number>';inherits:false;initial-value:0}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+.l-sicko-workshop{--thermal:linear-gradient(90deg,#0A0F6B,#5B2BB5 22%,#E0245E 45%,#FF7A00 65%,#FFD400 84%,#FFFFF0)}
+.l-sicko-workshop .sk-defs{position:absolute;width:0;height:0;overflow:hidden}
+.l-sicko-workshop .sk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.l-sicko-workshop .sk-vt{font-family:'VT323',monospace;font-size:20px;letter-spacing:.04em;line-height:1}
+.l-sicko-workshop .disp{font-weight:900;font-stretch:118%}
+.l-sicko-workshop .sec-head h2{font-size:clamp(40px,7.5vw,96px);line-height:.9;letter-spacing:-.035em}
+
+.l-sicko-workshop .sk-era0{--bg:#E9E2D0;--bg2:#DED5BF;--fg:#2A0F1F;--muted:#6E5560;--acc:#FF5A36;--accfg:#FFF6EA;--hi:#C2381C;--ink:#2A0F1F;--line:rgba(42,15,31,.18);--card:#2A0F1F;--cardfg:#E9E2D0}
+.l-sicko-workshop .sk-era1{--bg:#07083A;--bg2:#0B0E52;--fg:#FFF3C4;--muted:#B4B0DE;--acc:#FF7A00;--accfg:#120A10;--hi:#FFD400;--ink:#FFD400;--line:rgba(255,243,196,.16)}
+.l-sicko-workshop .sk-era2{--bg:#04101F;--bg2:#071A30;--fg:#E6F4FF;--muted:#8FA7BF;--acc:#2AB7FF;--accfg:#04101F;--hi:#D9B26A;--ink:#2AB7FF;--line:rgba(42,183,255,.2)}
+.l-sicko-workshop .sk-sec{position:relative;isolation:isolate;padding-block:110px;color:var(--fg);background:var(--secbg,var(--bg));content-visibility:auto;contain-intrinsic-size:auto 1000px}
+.l-sicko-workshop .sk-sec>.in,.l-sicko-workshop .sk-foot>*{position:relative;z-index:2}
+
+/* ---------- beat-switch wipe on every section boundary ----------
+   The section starts in the previous section's colour (--from); its own background (--secbg)
+   sweeps across behind a red/blue split line as it scrolls in. Directions alternate (.sk-wr).
+   CSS scroll timelines drive it where supported; otherwise layouts/sicko-workshop.js sets --in. */
+.l-sicko-workshop .sk-w{background:var(--from,var(--bg));overflow:clip}
+.l-sicko-workshop .sk-w::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--secbg,var(--bg));clip-path:inset(0 calc((1 - var(--in,1)) * 100%) 0 0)}
+.l-sicko-workshop .sk-wr::before{clip-path:inset(0 0 0 calc((1 - var(--in,1)) * 100%))}
+.l-sicko-workshop .sk-w::after{content:"";position:absolute;top:0;bottom:0;left:0;width:3px;z-index:3;pointer-events:none;background:#fff;
+  box-shadow:-5px 0 0 #FF2E63,5px 0 0 #2AB7FF,0 0 30px 4px rgba(255,255,255,.55);will-change:translate,opacity;
+  translate:calc(var(--in,1) * 100vw) 0;opacity:calc(min(1, var(--in,1) * (1 - var(--in,1)) * 14))}
+.l-sicko-workshop .sk-wr::after{translate:calc((1 - var(--in,1)) * 100vw) 0}
+@supports (animation-timeline: view()){
+  .l-sicko-workshop .sk-w::before{animation:sk-wipe linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  .l-sicko-workshop .sk-wr::before{animation-name:sk-wipe-r}
+  .l-sicko-workshop .sk-w::after{animation:sk-line linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  .l-sicko-workshop .sk-wr::after{animation-name:sk-line-r}
+}
+@keyframes sk-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sk-wipe-r{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sk-line{0%{translate:0 0;opacity:0}6%,94%{opacity:1}100%{translate:100vw 0;opacity:0}}
+@keyframes sk-line-r{0%{translate:100vw 0;opacity:0}6%,94%{opacity:1}100%{translate:0 0;opacity:0}}
+/* the colour each section is wiped from */
+.l-sicko-workshop #about{--from:#E9E2D0;--secbg:#F4EEDF;--bg:#F4EEDF}
+.l-sicko-workshop #sides{--from:#F4EEDF}
+.l-sicko-workshop #modules,.l-sicko-workshop #monitor{--from:#07083A}
+.l-sicko-workshop #showcase,.l-sicko-workshop #register,.l-sicko-workshop .sk-foot{--from:#04101F}
+.l-sicko-workshop #faq{--from:#0A2540}
+/* titles: old pixel font for a moment, then scrambled into the new one */
+.l-sicko-workshop .sk-h-old{font-family:'VT323',monospace!important;font-weight:400!important;font-stretch:100%!important;letter-spacing:0!important}
+
+/* film grain over everything */
+.l-sicko-workshop .sk-grain{position:fixed;inset:-20%;z-index:70;pointer-events:none;opacity:.55;will-change:transform;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.72'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+  animation:sk-grain 1s steps(5) infinite}
+@keyframes sk-grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+
+/* ---------- nav ---------- */
+.l-sicko-workshop .sk-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;--nbg:rgba(233,226,208,.97);--nfg:#2A0F1F;--acc:#FF5A36;--accfg:#FFF6EA;--ink:#2A0F1F;
+  background:var(--nbg);color:var(--nfg);transition:background-color .6s,color .6s}
+.l-sicko-workshop[data-era="1"] .sk-nav{--nbg:rgba(7,8,58,.97);--nfg:#FFF3C4;--acc:#FFD400;--accfg:#120A10;--ink:#FFD400}
+.l-sicko-workshop[data-era="2"] .sk-nav{--nbg:rgba(4,16,31,.97);--nfg:#E6F4FF;--acc:#2AB7FF;--accfg:#04101F;--ink:#2AB7FF}
+.l-sicko-workshop .sk-nav-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:24px;height:62px}
+.l-sicko-workshop .sk-logo{font:900 20px/1 var(--display);font-stretch:125%;letter-spacing:-.03em;text-decoration:none;white-space:nowrap}
+.l-sicko-workshop .sk-logo i{font-style:normal;color:var(--acc);display:inline-block;scale:calc(1 + var(--kick)*.5);margin:0 2px}
+.l-sicko-workshop .sk-links{display:flex;gap:22px;margin-left:auto}
+.l-sicko-workshop .sk-links a{font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;opacity:.75}
+.l-sicko-workshop .sk-links a:hover{opacity:1}
+.l-sicko-workshop .sk-era-tag{font:20px/1 'VT323',monospace;padding:6px 10px;border:1px solid currentColor;white-space:nowrap;min-width:13ch;text-align:center}
+.l-sicko-workshop .sk-nav-cta{padding:9px 16px;font-size:13px}
+.l-sicko-workshop .sk-prog{height:2px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.l-sicko-workshop .sk-prog i{display:block;height:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#FF5A36,#FFD400 50%,#2AB7FF)}
+
+/* ---------- ERA I · hero ---------- */
+.l-sicko-workshop .sk-hero{background:var(--bg);color:var(--fg);padding-block:48px 40px;overflow:hidden;position:relative;
+  background-image:radial-gradient(color-mix(in srgb,var(--fg) 9%,transparent) 1px,transparent 1.4px);background-size:6px 6px}
+.l-sicko-workshop .sk-hero-in{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.l-sicko-workshop .sk-hero-l{min-width:0;container-type:inline-size}
+.l-sicko-workshop .sk-title{margin:14px 0 0;font:900 clamp(64px,15vw,224px)/.8 var(--display);font-size:min(224px,24.5cqi);font-stretch:125%;letter-spacing:-.05em;text-transform:uppercase}
+.l-sicko-workshop .sk-diff{display:block;will-change:transform;scale:calc(1 + var(--kick)*.012)}
+.l-sicko-workshop .sk-dw{position:relative;display:block;isolation:isolate}
+.l-sicko-workshop .sk-ink{display:block;color:var(--fg);filter:url(#sk-rough)}
+.l-sicko-workshop .sk-dw:nth-child(3) .sk-ink{filter:url(#sk-rough) blur(1.2px);opacity:.92}
+.l-sicko-workshop .sk-dw:nth-child(4) .sk-ink{filter:url(#sk-grainy) blur(2px);opacity:.85}
+.l-sicko-workshop .sk-glow{position:absolute;inset:0;color:var(--acc);filter:blur(14px);mix-blend-mode:multiply;opacity:calc(.72 + var(--kick)*.28);
+  will-change:transform;animation:sk-drift 7s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -1.8s)}
+@keyframes sk-drift{0%{transform:translate(-3%,2%) scale(1)}50%{transform:translate(4%,-3%) scale(1.04)}100%{transform:translate(-1%,5%) scale(.98)}}
+.l-sicko-workshop .sk-hero-r{min-width:0;display:flex;flex-direction:column;gap:14px}
+.l-sicko-workshop .sk-crt-wrap{margin:0 0 6px;max-width:400px;align-self:center;width:100%}
+.l-sicko-workshop .sk-crt{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 26px 30px rgba(42,15,31,.28))}
+.l-sicko-workshop .sk-pglow{opacity:calc(.2 + var(--kick,0) * .7);filter:blur(4px)}
+.l-sicko-workshop .sk-cursor{animation:sk-blink 1s steps(1) infinite}
+@keyframes sk-blink{50%{opacity:0}}
+.l-sicko-workshop .sk-disc{transform-box:fill-box;transform-origin:center;animation:sk-spin 9s linear infinite;animation-delay:var(--d)}
+@keyframes sk-spin{to{rotate:360deg}}
+.l-sicko-workshop .sk-hero .tag{font-size:clamp(20px,2.4vw,28px);margin:0;font-weight:800}
+.l-sicko-workshop .sk-rot s{font-family:'VT323',monospace;font-size:1.15em;font-weight:400;opacity:.7}
+.l-sicko-workshop .sk-rot b{color:var(--acc);font-stretch:125%}
+.l-sicko-workshop .sk-hero .pitch{margin:0}
+.l-sicko-workshop .sk-count{margin:6px 0}
+.l-sicko-workshop .sk-count div{border:2px solid var(--fg);background:transparent;border-radius:0}
+.l-sicko-workshop .sk-count b{font-family:'VT323',monospace;font-weight:400;font-size:clamp(34px,4.4vw,50px)}
+.l-sicko-workshop .sk-eras{list-style:none;padding:0;margin:44px auto 0;max-width:1280px;display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--fg)}
+.l-sicko-workshop .sk-eras li{padding:14px 16px 0;display:flex;align-items:baseline;gap:12px;opacity:.45;transition:opacity .4s}
+.l-sicko-workshop .sk-eras li.on{opacity:1}
+.l-sicko-workshop .sk-eras b{font:900 clamp(26px,3.4vw,44px)/1 var(--display);font-stretch:125%}
+.l-sicko-workshop .sk-eras small{font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+
+/* ---------- ERA I · about + schedule ---------- */
+.l-sicko-workshop .sk-about{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.l-sicko-workshop .sk-card0{border:2px solid var(--fg);padding:24px;background:var(--bg);box-shadow:8px 8px 0 var(--fg);transition:transform .3s var(--ease-out),box-shadow .3s var(--ease-out)}
+.l-sicko-workshop .sk-card0 h3{font-size:clamp(28px,3vw,40px);line-height:.95;margin:14px 0 10px}
+.l-sicko-workshop .sk-card0 p{margin:0;color:var(--muted)}
+@media (hover:hover){.l-sicko-workshop .sk-card0:hover{transform:translate(-4px,-4px);box-shadow:12px 12px 0 var(--acc)}}
+.l-sicko-workshop .sk-stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:48px;border-block:2px solid var(--fg)}
+.l-sicko-workshop .sk-stats div{padding:18px 16px;border-right:1px solid var(--line)}
+.l-sicko-workshop .sk-stats div:last-child{border-right:0}
+.l-sicko-workshop .sk-stats b{display:block;font-size:clamp(38px,5vw,64px);line-height:1;color:var(--acc)}
+.l-sicko-workshop .sk-stats span{color:var(--muted)}
+.l-sicko-workshop .sk-back{--secbg:#141012;--bg:#141012;--fg:#E9E2D0;--muted:#A99A8E;--line:rgba(233,226,208,.16);--ink:#E9E2D0;--hi:#FF9A3C}
+.l-sicko-workshop .sk-sides{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.l-sicko-workshop .sk-side-h{color:var(--hi);margin:0 0 14px;font-size:24px}
+.l-sicko-workshop .sk-side ol{list-style:none;margin:0;padding:0}
+.l-sicko-workshop .sk-side li{display:grid;grid-template-columns:34px 64px 1fr;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline;text-transform:uppercase}
+.l-sicko-workshop .sk-side li .sk-vt{color:var(--muted)}
+.l-sicko-workshop .sk-side time{font:600 13px var(--mono)}
+.l-sicko-workshop .sk-side b{font-weight:900;font-stretch:115%;letter-spacing:.01em}
+.l-sicko-workshop .sk-side small{grid-column:3;color:var(--muted);text-transform:none;font-size:14px}
+@media (hover:hover){.l-sicko-workshop .sk-side li:hover b{color:var(--hi)}}
+
+/* ---------- beat switches ---------- */
+.l-sicko-workshop .sk-switch{position:relative;height:250svh;--p:0;background:#08060C}
+.l-sicko-workshop .sk-stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.l-sicko-workshop .sk-layer{position:absolute;inset:0;overflow:hidden}
+.l-sicko-workshop .sk-layer .sk-crt{position:absolute;left:50%;top:50%;width:min(62svh,78vw);translate:-50% -50%}
+.l-sicko-workshop .sk-cap,.l-sicko-workshop .sk-mono-cap{position:absolute;left:max(20px,4vw);top:88px;margin:0}
+.l-sicko-workshop .sk-mono-cap{font:12px var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.l-sicko-workshop .sk-wipe{position:absolute;z-index:3;pointer-events:none;background:#fff;opacity:calc(min(1, var(--p) * (1 - var(--p)) * 12))}
+.l-sicko-workshop .sk-sw-copy{position:absolute;z-index:4;left:max(20px,4vw);bottom:max(48px,8svh);color:#fff;mix-blend-mode:difference;pointer-events:none}
+.l-sicko-workshop .sk-sw-copy .mono{margin:0}
+.l-sicko-workshop .sk-year{margin:0;font-size:clamp(84px,19vw,280px);line-height:.8;letter-spacing:-.05em;font-variant-numeric:tabular-nums;font-stretch:125%}
+
+/* switch 1: beige print → thermal camera, wiping left to right */
+.l-sicko-workshop .sk-sw1 .sk-old{background:#E9E2D0;color:#2A0F1F}
+.l-sicko-workshop .sk-sw1 .sk-old .sk-crt{filter:drop-shadow(0 30px 30px rgba(42,15,31,.3)) blur(calc(var(--p) * 3px))}
+.l-sicko-workshop .sk-sw1 .sk-new{background:radial-gradient(ellipse at 50% 55%,#2A1A8C,#07083A 65%);color:#fff;clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0)}
+.l-sicko-workshop .sk-sw1 .sk-new .sk-crt{filter:url(#sk-thermal) drop-shadow(0 0 40px rgba(255,122,0,.45));will-change:transform}
+.l-sicko-workshop .sk-sw1 .sk-wipe{top:0;bottom:0;width:3px;left:calc(var(--p) * 100%);box-shadow:-5px 0 0 #FF2E63,5px 0 0 #2AB7FF,0 0 40px 6px rgba(255,255,255,.7)}
+.l-sicko-workshop .sk-scale{position:absolute;right:max(20px,4vw);bottom:max(48px,8svh);width:min(320px,40vw);font:11px var(--mono);color:#fff}
+.l-sicko-workshop .sk-scale i{display:block;height:8px;background:var(--thermal);margin-bottom:6px}
+.l-sicko-workshop .sk-scale small:last-child{float:right}
+
+/* datamosh canvas (layouts/sicko-workshop.js): replaces the DOM art + wipe once its images are ready */
+.l-sicko-workshop .sk-mosh{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:none;image-rendering:pixelated}
+.l-sicko-workshop .sk-moshing .sk-mosh{display:block}
+.l-sicko-workshop .sk-moshing .sk-layer{z-index:2;background:transparent!important}
+.l-sicko-workshop .sk-moshing .sk-layer .sk-crt,.l-sicko-workshop .sk-moshing .sk-wipe{visibility:hidden}
+
+/* HUD corner brackets (thermal camera) */
+.l-sicko-workshop .sk-hud{position:absolute;width:22px;height:22px;border:0 solid currentColor;--o:18px;--k:calc(var(--kick,0) * 5px);pointer-events:none;transition:width .3s var(--ease-out),height .3s var(--ease-out)}
+.l-sicko-workshop .sk-hud.tl{top:var(--o);left:var(--o);border-top-width:2px;border-left-width:2px;translate:calc(-1 * var(--k)) calc(-1 * var(--k))}
+.l-sicko-workshop .sk-hud.tr{top:var(--o);right:var(--o);border-top-width:2px;border-right-width:2px;translate:var(--k) calc(-1 * var(--k))}
+.l-sicko-workshop .sk-hud.bl{bottom:var(--o);left:var(--o);border-bottom-width:2px;border-left-width:2px;translate:calc(-1 * var(--k)) var(--k)}
+.l-sicko-workshop .sk-hud.br{bottom:var(--o);right:var(--o);border-bottom-width:2px;border-right-width:2px;translate:var(--k) var(--k)}
+.l-sicko-workshop .sk-stage .sk-hud{--o:72px;width:40px;height:40px}
+
+/* switch 2: thermal print → LED signal, wiping top to bottom */
+.l-sicko-workshop .sk-sw2 .sk-old{background:#07083A;color:#FFF3C4;display:block}
+.l-sicko-workshop .sk-hot,.l-sicko-workshop .sk-ledt{position:absolute;left:50%;top:50%;translate:-50% -50%;margin:0;text-align:center;font-size:clamp(72px,17vw,260px);line-height:.82;letter-spacing:-.04em;font-stretch:125%;white-space:nowrap}
+.l-sicko-workshop .sk-hot{background:linear-gradient(180deg,#FFFFF0 0%,#FFD400 25%,#FF7A00 45%,#E0245E 65%,#5B2BB5 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:url(#sk-grainy) blur(3px)}
+.l-sicko-workshop .sk-sw2 .sk-new{background:radial-gradient(ellipse at 50% 50%,#0A2A4A,#04101F 70%);color:#E6F4FF;visibility:hidden}
+/* match cut: both shots share the same framing (text + ring) and one continuous zoom; the cut is instant */
+.l-sicko-workshop .sk-sw2.cut .sk-new{visibility:visible}
+.l-sicko-workshop .sk-sw2.cut .sk-old{visibility:hidden}
+.l-sicko-workshop .sk-mc{position:absolute;inset:0;will-change:transform;scale:calc(1 + var(--p) * .22)}
+.l-sicko-workshop .sk-ring{position:absolute;left:50%;top:50%;width:min(78vmin,640px);aspect-ratio:1;translate:-50% -50%;border-radius:50%}
+.l-sicko-workshop .sk-ring-hot{background:radial-gradient(circle,#FFFFF0 0,#FFD400 16%,#FF7A00 32%,#E0245E 50%,#5B2BB5 64%,transparent 70%);filter:blur(22px);opacity:.75}
+.l-sicko-workshop .sk-ring-led{background:radial-gradient(circle,transparent 58%,#2AB7FF 59%,#2AB7FF 63%,transparent 64%),radial-gradient(circle,transparent 40%,rgba(42,183,255,.55) 41%,rgba(42,183,255,.55) 43%,transparent 44%);
+  -webkit-mask:radial-gradient(circle,#000 52%,transparent 58%) 0 0/9px 9px;mask:radial-gradient(circle,#000 52%,transparent 58%) 0 0/9px 9px;opacity:calc(.8 + var(--kick,0) * .2)}
+.l-sicko-workshop .sk-flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
+.l-sicko-workshop .sk-sw2.flash .sk-flash{animation:sk-flash .24s steps(3) both}
+.l-sicko-workshop .sk-sw2.flash .sk-mc{animation:sk-jolt .24s steps(3) both}
+@keyframes sk-flash{0%{opacity:.95}40%{opacity:.35}100%{opacity:0}}
+@keyframes sk-jolt{0%{translate:-14px 0;filter:drop-shadow(10px 0 #FF2E63) drop-shadow(-10px 0 #2AB7FF)}50%{translate:8px 0}100%{translate:0 0;filter:none}}
+.l-sicko-workshop .sk-traces{position:absolute;inset:0;width:100%;height:100%}
+.l-sicko-workshop .sk-traces path{fill:none;stroke:#D9B26A;stroke-width:1.4;opacity:.55;stroke-dasharray:900;stroke-dashoffset:calc((1 - var(--p)) * 900)}
+.l-sicko-workshop .sk-ledt{color:#2AB7FF;opacity:calc(.85 + var(--kick) * .15);
+  will-change:opacity;-webkit-mask:radial-gradient(circle,#000 52%,transparent 58%) 0 0/9px 9px;mask:radial-gradient(circle,#000 52%,transparent 58%) 0 0/9px 9px;
+  text-shadow:0 0 18px #2AB7FF,0 0 2px #fff}
+
+/* ---------- ERA II · thermal modules ---------- */
+.l-sicko-workshop .sk-era1{overflow:clip;--secbg:radial-gradient(ellipse 60% 50% at 15% 10%,#2A1A8C 0%,transparent 70%),radial-gradient(ellipse 50% 60% at 90% 90%,#3B1366 0%,transparent 70%),#07083A}
+.l-sicko-workshop .sk-monitor{--bg:#12062E;--secbg:radial-gradient(ellipse 70% 60% at 50% 40%,#2A0F5C,#12062E 70%)}
+.l-sicko-workshop .sk-heat{position:absolute;top:0;left:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;opacity:.45;filter:blur(40px);
+  background:radial-gradient(circle,#FFFFF0 0%,#FFD400 14%,#FF7A00 30%,#E0245E 48%,#5B2BB5 66%,transparent 72%);transform:translate(-999px,-999px);transition:transform .25s var(--ease-out);z-index:1}
+.l-sicko-workshop .sk-mods{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.l-sicko-workshop .sk-mod{position:relative;isolation:isolate;padding:30px 26px 22px;background:rgba(10,15,107,.35);border:1px solid var(--line);color:var(--fg);cursor:pointer;outline:none;--mx:50%;--my:50%;
+  transition:border-color .3s,translate .4s var(--ease-out)}
+.l-sicko-workshop .sk-mod::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .35s;
+  background:radial-gradient(circle 260px at var(--mx) var(--my),rgba(255,255,240,.55),rgba(255,212,0,.5) 14%,rgba(255,122,0,.45) 30%,rgba(224,36,94,.35) 50%,rgba(91,43,181,.25) 70%,transparent 90%)}
+.l-sicko-workshop .sk-mod.hot::before,.l-sicko-workshop .sk-mod:focus-visible::before{opacity:1}
+.l-sicko-workshop .sk-mod.hot{border-color:var(--hi)}
+.l-sicko-workshop .sk-mod:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+.l-sicko-workshop .sk-mod .sk-hud{color:var(--hi);opacity:.7}
+.l-sicko-workshop .sk-mod.hot .sk-hud{width:34px;height:34px;opacity:1}
+.l-sicko-workshop .sk-mod header{display:flex;justify-content:space-between;font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.l-sicko-workshop .sk-mod h3{margin:16px 0 6px;height:1em;font-size:clamp(40px,4.2vw,58px);line-height:1}
+.l-sicko-workshop .sk-morph{font-family:'VT323',monospace;font-weight:400;letter-spacing:0;text-transform:uppercase}
+.l-sicko-workshop .sk-mod.hot .sk-morph{font-family:var(--display);font-weight:900;font-stretch:125%;letter-spacing:-.03em;color:#fff;text-shadow:0 0 22px rgba(255,212,0,.7)}
+.l-sicko-workshop .sk-ft{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.l-sicko-workshop .sk-ft b{color:var(--hi)}
+.l-sicko-workshop .sk-mod p{margin:0 0 18px;text-shadow:0 1px 8px rgba(7,8,58,.6)}
+.l-sicko-workshop .sk-mod footer{background:none;border:0;padding:14px 0 0;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;font:12px var(--mono);letter-spacing:.1em}
+.l-sicko-workshop .sk-temp{display:flex;align-items:center;gap:10px}
+.l-sicko-workshop .sk-temp i{position:relative;width:70px;height:6px;background:var(--thermal)}
+.l-sicko-workshop .sk-temp i::after{content:"";position:absolute;left:var(--h);top:-4px;width:2px;height:14px;background:#fff}
+
+/* scroll room for the pinned rig: a spacer, since sticky can't travel into padding */
+.l-sicko-workshop .sk-mon-track::after{content:"";display:block;height:110svh}
+.l-sicko-workshop .sk-mon-pin{position:sticky;top:84px}
+.l-sicko-workshop .sk-mon-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.l-sicko-workshop .sk-mon-grid .sk-screen{aspect-ratio:auto;height:min(64svh,580px)}
+.l-sicko-workshop .sk-face-screen{background:#04101F}
+.l-sicko-workshop .sk-src{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.l-sicko-workshop .sk-screen{position:relative;margin:0;aspect-ratio:16/8;background:#050737;border:1px solid var(--line);color:var(--hi);overflow:hidden}
+.l-sicko-workshop .sk-screen canvas{display:block;width:100%;height:100%}
+.l-sicko-workshop .sk-screen figcaption{z-index:2}
+.l-sicko-workshop .sk-screen figcaption{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:space-between;gap:12px}
+.l-sicko-workshop .sk-screen .sk-hud{--o:14px}
+
+/* ---------- ERA III · signal ---------- */
+.l-sicko-workshop .sk-era2{--secbg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='none' stroke='%23D9B26A' stroke-opacity='.11' stroke-width='1.2'%3E%3Cpath d='M0 40h70l30 30h60l20-20h60M0 120h40l20 20h90l30-30h60M0 200h100l20-20h120M60 0v30M170 240v-50M200 0v50'/%3E%3C/g%3E%3Cg fill='%23D9B26A' fill-opacity='.18'%3E%3Ccircle cx='70' cy='40' r='3'/%3E%3Ccircle cx='160' cy='70' r='3'/%3E%3Ccircle cx='150' cy='140' r='3'/%3E%3Ccircle cx='120' cy='180' r='3'/%3E%3C/g%3E%3C/svg%3E") 0 0/240px 240px,#04101F}
+.l-sicko-workshop #register{--bg:#0A2540;--secbg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='none' stroke='%23D9B26A' stroke-opacity='.11' stroke-width='1.2'%3E%3Cpath d='M0 40h70l30 30h60l20-20h60M0 120h40l20 20h90l30-30h60M0 200h100l20-20h120M60 0v30M170 240v-50M200 0v50'/%3E%3C/g%3E%3Cg fill='%23D9B26A' fill-opacity='.18'%3E%3Ccircle cx='70' cy='40' r='3'/%3E%3Ccircle cx='160' cy='70' r='3'/%3E%3Ccircle cx='150' cy='140' r='3'/%3E%3Ccircle cx='120' cy='180' r='3'/%3E%3C/g%3E%3C/svg%3E") 0 0/240px 240px,#0A2540}
+.l-sicko-workshop .sk-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.l-sicko-workshop .sk-chip{position:relative;padding:30px 22px 24px;background:#081C33;border:1px solid rgba(217,178,106,.45);transition:box-shadow .35s,border-color .35s,translate .35s var(--ease-out)}
+.l-sicko-workshop .sk-pins::before,.l-sicko-workshop .sk-pins::after{content:"";position:absolute;left:14px;right:14px;height:7px;background:repeating-linear-gradient(90deg,#D9B26A 0 6px,transparent 6px 14px)}
+.l-sicko-workshop .sk-pins::before{top:-8px}.l-sicko-workshop .sk-pins::after{bottom:-8px}
+.l-sicko-workshop .sk-chip b{color:var(--hi)}
+.l-sicko-workshop .sk-chip h3{font-size:clamp(24px,2.4vw,30px);line-height:1;margin:12px 0 10px}
+.l-sicko-workshop .sk-chip p{margin:0;color:var(--muted)}
+.l-sicko-workshop .sk-chip .sk-cglow{position:absolute;inset:-1px;pointer-events:none;box-shadow:0 0 34px -4px rgba(42,183,255,.75);opacity:var(--kick,0)}
+@media (hover:hover){.l-sicko-workshop .sk-chip:hover{translate:0 -6px;border-color:#2AB7FF;box-shadow:0 0 40px -8px #2AB7FF}}
+
+.l-sicko-workshop .sk-reg form{background:rgba(7,26,48,.85)}
+.l-sicko-workshop .sk-pass{position:sticky;top:96px;border-radius:22px;padding:22px;color:#E6F4FF;overflow:hidden;
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(42,183,255,.1));border:1px solid rgba(255,255,255,.28);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 30px 60px -30px rgba(0,0,0,.8)}
+.l-sicko-workshop .sk-disk{width:150px;aspect-ratio:1;border-radius:50%;margin:0 auto 18px;position:relative;
+  background:conic-gradient(from 0deg,#cfd8e3,#7fd3ff,#f3c1ff,#fff3b0,#9ff5d5,#cfd8e3);animation:sk-spin 7s linear infinite;
+  box-shadow:0 0 0 10px rgba(255,255,255,.08),0 0 30px rgba(42,183,255,.35);scale:calc(1 + var(--kick,0) * .04)}
+.l-sicko-workshop .sk-disk i{position:absolute;inset:38%;border-radius:50%;background:#04101F;box-shadow:0 0 0 6px rgba(255,255,255,.5)}
+.l-sicko-workshop.sk-playing .sk-disk{animation-duration:1.8s}
+.l-sicko-workshop .sk-pass .mono{display:flex;justify-content:space-between;gap:12px;margin:0;color:#8FA7BF}
+.l-sicko-workshop .sk-pass h3{font-size:clamp(26px,3vw,36px);line-height:1;margin:10px 0 16px;overflow-wrap:anywhere}
+.l-sicko-workshop .sk-pass dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 18px;font-size:14px}
+.l-sicko-workshop .sk-pass dt{font:10px var(--mono);letter-spacing:.14em;opacity:.6;padding-top:3px}
+.l-sicko-workshop .sk-pass dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.l-sicko-workshop .sk-bars{display:flex;height:40px;gap:2px}
+.l-sicko-workshop .sk-bars i{background:#E6F4FF}
+.l-sicko-workshop .sk-qs{max-width:860px}
+
+/* ---------- finale ---------- */
+.l-sicko-workshop .sk-foot{position:relative;isolation:isolate;--secbg:#000;color:#fff;border:0;padding-block:90px 40px}
+.l-sicko-workshop .sk-outro{margin:0 auto 60px;max-width:1280px;font-size:clamp(60px,14vw,210px);line-height:.84;letter-spacing:-.04em;font-stretch:125%}
+.l-sicko-workshop .sk-outro span{display:block;filter:url(#sk-rough)}
+.l-sicko-workshop .sk-outro span:last-child{filter:url(#sk-grainy) blur(1.5px);color:#E6F4FF}
+.l-sicko-workshop .sk-legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#8F8F99;border-top:1px solid #222;padding-top:20px}
+
+/* ---------- sound dock ---------- */
+.l-sicko-workshop .sk-dock{position:fixed;z-index:80;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:12px;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(8,6,12,.96);color:#fff;border:1px solid rgba(255,255,255,.14);--dacc:#FF5A36}
+.l-sicko-workshop[data-era="1"] .sk-dock{--dacc:#FFD400}
+.l-sicko-workshop[data-era="2"] .sk-dock{--dacc:#2AB7FF}
+.l-sicko-workshop .sk-play{width:48px;height:48px;border-radius:50%;border:0;background:var(--dacc);color:#08060C;font-size:15px;cursor:pointer;flex:none;transition:background-color .4s;scale:calc(1 + var(--kick,0)*.08)}
+.l-sicko-workshop .sk-dock-txt{display:flex;flex-direction:column;line-height:1.15;min-width:13ch}
+.l-sicko-workshop .sk-dock-txt b{font:20px/1 'VT323',monospace;font-weight:400}
+.l-sicko-workshop .sk-dock-txt small{font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.l-sicko-workshop .sk-lvl{display:flex;align-items:flex-end;gap:3px;height:20px}
+.l-sicko-workshop .sk-lvl i{width:3px;height:100%;background:var(--dacc);transform-origin:bottom;transform:scaleY(.12);transition:transform .08s linear}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){.l-sicko-workshop .sk-chips{grid-template-columns:1fr 1fr}.l-sicko-workshop .sk-mods{grid-template-columns:1fr 1fr}}
+@media (max-width:960px){
+  .l-sicko-workshop .sk-mon-grid{grid-template-columns:1fr 1fr}
+  .l-sicko-workshop .sk-links{display:none}
+  .l-sicko-workshop .sk-era-tag{margin-left:auto}
+  .l-sicko-workshop .sk-hero-in,.l-sicko-workshop .sk-sides,.l-sicko-workshop .sk-reg{grid-template-columns:1fr}
+  .l-sicko-workshop .sk-about{grid-template-columns:1fr}
+  .l-sicko-workshop .sk-crt-wrap{max-width:320px}
+  .l-sicko-workshop .sk-pass{position:static}
+  .l-sicko-workshop .sk-dock{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:640px){
+  .l-sicko-workshop .sk-sec{padding-block:76px}
+  .l-sicko-workshop .sk-nav-cta{display:none}
+  .l-sicko-workshop .sk-mods,.l-sicko-workshop .sk-chips{grid-template-columns:1fr}
+  .l-sicko-workshop .sk-stats{grid-template-columns:1fr 1fr}
+  .l-sicko-workshop .sk-stats div:nth-child(2){border-right:0}
+  .l-sicko-workshop .sk-eras{grid-template-columns:1fr}
+  .l-sicko-workshop .sk-eras li{padding-bottom:6px}
+  .l-sicko-workshop .sk-switch{height:200svh}
+  .l-sicko-workshop .sk-stage .sk-hud{--o:64px;width:26px;height:26px}
+  .l-sicko-workshop .sk-scale{display:none}
+  .l-sicko-workshop .sk-mon-track::after{height:90svh}
+  .l-sicko-workshop .sk-mon-pin{top:70px}
+  .l-sicko-workshop .sk-mon-grid{grid-template-columns:1fr;gap:10px}
+  .l-sicko-workshop .sk-mon-grid .sk-screen{height:calc((100svh - 70px - 120px) / 2)}
+  .l-sicko-workshop .sk-screen figcaption{left:14px;right:14px;bottom:10px;font-size:10px}
+  .l-sicko-workshop .sk-dock{left:auto;right:max(16px,env(safe-area-inset-right,0px));padding:4px;gap:0}
+  .l-sicko-workshop .sk-dock-txt,.l-sicko-workshop .sk-lvl{display:none}
+  .l-sicko-workshop .sk-sec{padding-block:72px}
+}
+
+/* touch screens: nothing animates behind the scroll except transform/opacity */
+html.is-touch .l-sicko-workshop .sk-grain{animation:none;inset:0;opacity:.4}
+html.is-touch .l-sicko-workshop .sk-glow{animation:none;will-change:auto}
+html.is-touch .l-sicko-workshop .sk-heat{display:none}
+html.is-touch .l-sicko-workshop .sk-nav{backdrop-filter:none;-webkit-backdrop-filter:none;--nbg:#E9E2D0}
+html.is-touch .l-sicko-workshop[data-era="1"] .sk-nav{--nbg:#07083A}
+html.is-touch .l-sicko-workshop[data-era="2"] .sk-nav{--nbg:#04101F}
+html.is-touch .l-sicko-workshop .sk-dock,html.is-touch .l-sicko-workshop .sk-pass{backdrop-filter:none;-webkit-backdrop-filter:none}
+html.is-touch .l-sicko-workshop .sk-pass{background:linear-gradient(135deg,#16324F,#0B2238 50%,#0E2C48)}
+html.is-touch .l-sicko-workshop .sk-hud{transition:none}
+
+/* low-power phones: no per-frame grain, no displacement filters on giant text */
+html.lite .l-sicko-workshop .sk-grain{animation:none}
+html.lite .l-sicko-workshop .sk-ink,html.lite .l-sicko-workshop .sk-outro span,html.lite .l-sicko-workshop .sk-dw:nth-child(n) .sk-ink{filter:none}
+html.lite .l-sicko-workshop .sk-hot{filter:blur(3px)}
+html.lite .l-sicko-workshop .sk-glow{animation:none}
+html.lite .l-sicko-workshop .sk-nav,html.lite .l-sicko-workshop .sk-dock,html.lite .l-sicko-workshop .sk-pass{backdrop-filter:none;-webkit-backdrop-filter:none}
+@media (prefers-reduced-motion:reduce){
+  .l-sicko-workshop .sk-w::before{animation:none;clip-path:none}
+  .l-sicko-workshop .sk-w::after{display:none}
+  .l-sicko-workshop .sk-grain,.l-sicko-workshop .sk-glow,.l-sicko-workshop .sk-disc,.l-sicko-workshop .sk-disk,.l-sicko-workshop .sk-cursor{animation:none}
+  .l-sicko-workshop .sk-heat{display:none}
+}
+
+/* entry screen for the Sicko Workshop theme */
+html[data-theme=sicko] .gate-t{font-weight:900;font-stretch:125%;letter-spacing:-.045em}
+html[data-theme=sicko]:not(.lite):not(.is-touch) .gate-t{filter:url(#sk-rough)}
+html[data-theme=sicko] .gate-go{font-weight:800;letter-spacing:.08em}
+
+/* text datamosh (section titles while they switch fonts, the rotating hero word) */
+.l-sicko-workshop .sk-h-mosh{animation:sk-tmosh .8s steps(7) both}
+.l-sicko-workshop .sk-tmosh{display:inline-block;animation:sk-tmosh .55s steps(5) both}
+@keyframes sk-tmosh{
+  0%{clip-path:inset(0 0 58% 0);translate:-16px 0;text-shadow:22px 0 #FF2E63,-22px 0 #2AB7FF}
+  18%{clip-path:inset(38% 0 18% 0);translate:12px 0;text-shadow:-30px 0 #FF2E63,14px 0 #2AB7FF}
+  36%{clip-path:inset(8% 0 46% 0);translate:-8px 2px;text-shadow:10px 3px currentColor,20px 6px currentColor,30px 9px color-mix(in srgb,currentColor 50%,transparent)}
+  54%{clip-path:inset(52% 0 0 0);translate:6px 0;text-shadow:-12px 0 #FF2E63,24px 0 color-mix(in srgb,currentColor 40%,transparent)}
+  72%{clip-path:inset(0 0 22% 0);translate:-3px 0;text-shadow:5px 0 #2AB7FF}
+  100%{clip-path:inset(-30%);translate:0 0;text-shadow:none}}
+@media (prefers-reduced-motion:reduce){.l-sicko-workshop .sk-h-mosh,.l-sicko-workshop .sk-tmosh{animation:none}}
+
+/* entry screen exit: datamosh melt */
+.gate--mosh.out{animation:gate-mosh .95s steps(1,end) forwards}
+.gate--mosh.out .gate-t{text-shadow:28px 0 #FF2E63,56px 4px color-mix(in srgb,currentColor 60%,transparent),84px 8px #2AB7FF}
+@keyframes gate-mosh{
+  0%{clip-path:inset(0);translate:0 0;filter:none}
+  12%{clip-path:polygon(0 0,100% 0,100% 28%,0 28%,0 41%,100% 41%,100% 100%,0 100%);translate:-28px 0;filter:saturate(3) hue-rotate(25deg) blur(1px)}
+  26%{translate:38px 6px;filter:contrast(2.6) blur(2px)}
+  40%{clip-path:inset(18% 0 34% 0);translate:-56px 0;filter:hue-rotate(-60deg) blur(3px)}
+  55%{clip-path:inset(0 0 68% 0);translate:18px -8px;filter:blur(6px) contrast(2)}
+  70%{clip-path:inset(58% 0 10% 0);translate:-10px 0;filter:blur(10px)}
+  85%{clip-path:inset(46% 0 50% 0);opacity:.6;filter:blur(14px)}
+  100%{clip-path:inset(50% 0 50% 0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gate--mosh.out{animation:none;opacity:0;transition:opacity .3s ease}}

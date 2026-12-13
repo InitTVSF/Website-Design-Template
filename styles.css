@@ -921,7 +921,8 @@ html.is-touch .gate-hint{display:none}
 .l-sicko-workshop .disp{font-weight:900;font-stretch:118%}
 .l-sicko-workshop .sec-head h2{font-size:clamp(40px,7.5vw,96px);line-height:.9;letter-spacing:-.035em}
 
-.l-sicko-workshop .sk-era0{--bg:#E9E2D0;--bg2:#DED5BF;--fg:#2A0F1F;--muted:#6E5560;--acc:#FF5A36;--accfg:#FFF6EA;--hi:#C2381C;--ink:#2A0F1F;--line:rgba(42,15,31,.18);--card:#2A0F1F;--cardfg:#E9E2D0}
+/* era I is dark: a 1997 bedroom lit by the CRT (warm near-black, beige type, orange/amber accents) */
+.l-sicko-workshop .sk-era0{--bg:#14100E;--bg2:#1E1814;--fg:#EDE4D0;--muted:#A8998A;--acc:#FF5A36;--accfg:#1A0C08;--hi:#FF9A3C;--ink:#EDE4D0;--line:rgba(237,228,208,.16);--card:#EDE4D0;--cardfg:#14100E}
 .l-sicko-workshop .sk-era1{--bg:#07083A;--bg2:#0B0E52;--fg:#FFF3C4;--muted:#B4B0DE;--acc:#FF7A00;--accfg:#120A10;--hi:#FFD400;--ink:#FFD400;--line:rgba(255,243,196,.16)}
 .l-sicko-workshop .sk-era2{--bg:#04101F;--bg2:#071A30;--fg:#E6F4FF;--muted:#8FA7BF;--acc:#2AB7FF;--accfg:#04101F;--hi:#D9B26A;--ink:#2AB7FF;--line:rgba(42,183,255,.2)}
 .l-sicko-workshop .sk-sec{position:relative;isolation:isolate;padding-block:110px;color:var(--fg);background:var(--secbg,var(--bg));content-visibility:auto;contain-intrinsic-size:auto 1000px}
@@ -949,8 +950,8 @@ html.is-touch .gate-hint{display:none}
 @keyframes sk-line{0%{translate:0 0;opacity:0}6%,94%{opacity:1}100%{translate:100vw 0;opacity:0}}
 @keyframes sk-line-r{0%{translate:100vw 0;opacity:0}6%,94%{opacity:1}100%{translate:0 0;opacity:0}}
 /* the colour each section is wiped from */
-.l-sicko-workshop #about{--from:#E9E2D0;--secbg:#F4EEDF;--bg:#F4EEDF}
-.l-sicko-workshop #sides{--from:#F4EEDF}
+.l-sicko-workshop #about{--from:#14100E;--bg:#24100F;--secbg:repeating-linear-gradient(0deg,rgba(255,90,54,.07) 0 1px,transparent 1px 5px),radial-gradient(ellipse 70% 60% at 85% 0%,#4A1712 0%,transparent 70%),#24100F}
+.l-sicko-workshop #sides{--from:#24100F}
 .l-sicko-workshop #modules,.l-sicko-workshop #monitor{--from:#07083A}
 .l-sicko-workshop #showcase,.l-sicko-workshop #register,.l-sicko-workshop .sk-foot{--from:#04101F}
 .l-sicko-workshop #faq{--from:#0A2540}
@@ -964,7 +965,7 @@ html.is-touch .gate-hint{display:none}
 @keyframes sk-grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
 
 /* ---------- nav ---------- */
-.l-sicko-workshop .sk-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;--nbg:rgba(233,226,208,.97);--nfg:#2A0F1F;--acc:#FF5A36;--accfg:#FFF6EA;--ink:#2A0F1F;
+.l-sicko-workshop .sk-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;--nbg:rgba(20,16,14,.94);--nfg:#EDE4D0;--acc:#FF5A36;--accfg:#1A0C08;--ink:#EDE4D0;
   background:var(--nbg);color:var(--nfg);transition:background-color .6s,color .6s}
 .l-sicko-workshop[data-era="1"] .sk-nav{--nbg:rgba(7,8,58,.97);--nfg:#FFF3C4;--acc:#FFD400;--accfg:#120A10;--ink:#FFD400}
 .l-sicko-workshop[data-era="2"] .sk-nav{--nbg:rgba(4,16,31,.97);--nfg:#E6F4FF;--acc:#2AB7FF;--accfg:#04101F;--ink:#2AB7FF}
@@ -990,12 +991,22 @@ html.is-touch .gate-hint{display:none}
 .l-sicko-workshop .sk-ink{display:block;color:var(--fg);filter:url(#sk-rough)}
 .l-sicko-workshop .sk-dw:nth-child(3) .sk-ink{filter:url(#sk-rough) blur(1.2px);opacity:.92}
 .l-sicko-workshop .sk-dw:nth-child(4) .sk-ink{filter:url(#sk-grainy) blur(2px);opacity:.85}
-.l-sicko-workshop .sk-glow{position:absolute;inset:0;color:var(--acc);filter:blur(14px);mix-blend-mode:multiply;opacity:calc(.72 + var(--kick)*.28);
+.l-sicko-workshop .sk-glow{position:absolute;inset:0;color:var(--acc);filter:blur(14px);mix-blend-mode:screen;opacity:calc(.72 + var(--kick)*.28);
   will-change:transform;animation:sk-drift 7s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -1.8s)}
 @keyframes sk-drift{0%{transform:translate(-3%,2%) scale(1)}50%{transform:translate(4%,-3%) scale(1.04)}100%{transform:translate(-1%,5%) scale(.98)}}
 .l-sicko-workshop .sk-hero-r{min-width:0;display:flex;flex-direction:column;gap:14px}
 .l-sicko-workshop .sk-crt-wrap{margin:0 0 6px;max-width:400px;align-self:center;width:100%}
-.l-sicko-workshop .sk-crt{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 26px 30px rgba(42,15,31,.28))}
+.l-sicko-workshop .sk-crt{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 26px 40px rgba(255,140,60,.16)) drop-shadow(0 20px 26px rgba(0,0,0,.6))}
+.l-sicko-workshop .sk-crt-wrap{position:relative}
+/* hero title on canvas (datamosh + match cut); the DOM text keeps the layout and stays for screen readers */
+.l-sicko-workshop .sk-diff-hero{position:relative}
+.l-sicko-workshop .sk-tcv{position:absolute;display:block;pointer-events:none}
+.l-sicko-workshop .sk-diff-hero.sk-cv .sk-dw{visibility:hidden}
+/* the face on the hero CRT: sits exactly on the SVG's glass (x100 y56 w200 h146 rx16 of 400x430) */
+.l-sicko-workshop .sk-crt-face{position:absolute;left:25%;top:13.02%;width:50%;height:33.95%;border-radius:8%/10.96%;overflow:hidden;opacity:0;transition:opacity .5s;pointer-events:none}
+.l-sicko-workshop .sk-crt-face.on{opacity:1}
+.l-sicko-workshop .sk-crt-face canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.l-sicko-workshop .sk-crt-face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.2) 2px 3px),radial-gradient(120% 95% at 50% 42%,transparent 58%,rgba(0,0,0,.5));box-shadow:inset 0 0 18px rgba(0,0,0,.55)}
 .l-sicko-workshop .sk-pglow{opacity:calc(.2 + var(--kick,0) * .7);filter:blur(4px)}
 .l-sicko-workshop .sk-cursor{animation:sk-blink 1s steps(1) infinite}
 @keyframes sk-blink{50%{opacity:0}}
@@ -1025,7 +1036,7 @@ html.is-touch .gate-hint{display:none}
 .l-sicko-workshop .sk-stats div:last-child{border-right:0}
 .l-sicko-workshop .sk-stats b{display:block;font-size:clamp(38px,5vw,64px);line-height:1;color:var(--acc)}
 .l-sicko-workshop .sk-stats span{color:var(--muted)}
-.l-sicko-workshop .sk-back{--secbg:#141012;--bg:#141012;--fg:#E9E2D0;--muted:#A99A8E;--line:rgba(233,226,208,.16);--ink:#E9E2D0;--hi:#FF9A3C}
+.l-sicko-workshop .sk-back{--secbg:#0C0A09;--bg:#0C0A09;--fg:#E9E2D0;--muted:#A99A8E;--line:rgba(233,226,208,.16);--ink:#E9E2D0;--hi:#FF9A3C}
 .l-sicko-workshop .sk-sides{display:grid;grid-template-columns:1fr 1fr;gap:56px}
 .l-sicko-workshop .sk-side-h{color:var(--hi);margin:0 0 14px;font-size:24px}
 .l-sicko-workshop .sk-side ol{list-style:none;margin:0;padding:0}
@@ -1049,7 +1060,7 @@ html.is-touch .gate-hint{display:none}
 .l-sicko-workshop .sk-year{margin:0;font-size:clamp(84px,19vw,280px);line-height:.8;letter-spacing:-.05em;font-variant-numeric:tabular-nums;font-stretch:125%}
 
 /* switch 1: beige print → thermal camera, wiping left to right */
-.l-sicko-workshop .sk-sw1 .sk-old{background:#E9E2D0;color:#2A0F1F}
+.l-sicko-workshop .sk-sw1 .sk-old{background:#14100E;color:#EDE4D0}
 .l-sicko-workshop .sk-sw1 .sk-old .sk-crt{filter:drop-shadow(0 30px 30px rgba(42,15,31,.3)) blur(calc(var(--p) * 3px))}
 .l-sicko-workshop .sk-sw1 .sk-new{background:radial-gradient(ellipse at 50% 55%,#2A1A8C,#07083A 65%);color:#fff;clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0)}
 .l-sicko-workshop .sk-sw1 .sk-new .sk-crt{filter:url(#sk-thermal) drop-shadow(0 0 40px rgba(255,122,0,.45));will-change:transform}
@@ -1223,7 +1234,7 @@ html.is-touch .gate-hint{display:none}
 html.is-touch .l-sicko-workshop .sk-grain{animation:none;inset:0;opacity:.4}
 html.is-touch .l-sicko-workshop .sk-glow{animation:none;will-change:auto}
 html.is-touch .l-sicko-workshop .sk-heat{display:none}
-html.is-touch .l-sicko-workshop .sk-nav{backdrop-filter:none;-webkit-backdrop-filter:none;--nbg:#E9E2D0}
+html.is-touch .l-sicko-workshop .sk-nav{backdrop-filter:none;-webkit-backdrop-filter:none;--nbg:#14100E}
 html.is-touch .l-sicko-workshop[data-era="1"] .sk-nav{--nbg:#07083A}
 html.is-touch .l-sicko-workshop[data-era="2"] .sk-nav{--nbg:#04101F}
 html.is-touch .l-sicko-workshop .sk-dock,html.is-touch .l-sicko-workshop .sk-pass{backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -1273,3 +1284,103 @@ html[data-theme=sicko] .gate-go{font-weight:800;letter-spacing:.08em}
   85%{clip-path:inset(46% 0 50% 0);opacity:.6;filter:blur(14px)}
   100%{clip-path:inset(50% 0 50% 0);opacity:0}}
 @media (prefers-reduced-motion:reduce){.gate--mosh.out{animation:none;opacity:0;transition:opacity .3s ease}}
+
+/* ---------- hero → about: the background glitches in ----------
+   Instead of a clean sweep, the new background arrives in jumping slices that tear sideways,
+   with red/cyan scan bars over it, all scrubbed by scroll. */
+@supports (animation-timeline: view()){
+  .l-sicko-workshop .sk-wg::before{animation:sk-gwipe linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+  .l-sicko-workshop .sk-wg::after{left:0;right:0;width:auto;top:0;bottom:0;translate:none;box-shadow:none;mix-blend-mode:screen;
+    background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,46,99,.55) 9px 11px,transparent 11px 23px,rgba(42,183,255,.45) 23px 24px),
+      linear-gradient(90deg,transparent 0 12%,rgba(255,255,255,.12) 12% 13%,transparent 13% 61%,rgba(255,90,54,.35) 61% 64%,transparent 64%);
+    animation:sk-gbars linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+}
+@keyframes sk-gwipe{
+  0%{clip-path:inset(0 0 100% 0);translate:0 0}
+  8%{clip-path:inset(62% 0 30% 0);translate:-6% 0}
+  16%{clip-path:inset(10% 0 78% 0);translate:9% 0}
+  24%{clip-path:inset(40% 0 35% 0);translate:-3% 0}
+  32%{clip-path:inset(0 0 66% 0);translate:4% 0}
+  42%{clip-path:inset(22% 0 30% 0);translate:-8% 0}
+  52%{clip-path:inset(0 0 42% 0);translate:2% 0}
+  62%{clip-path:inset(12% 0 12% 0);translate:-2% 0}
+  72%{clip-path:inset(0 0 22% 0);translate:5% 0}
+  82%{clip-path:inset(4% 0 0 0);translate:-1% 0}
+  90%,100%{clip-path:inset(0 0 0 0);translate:0 0}
+}
+@keyframes sk-gbars{
+  0%{opacity:0;background-position:0 0,0 0}
+  10%{opacity:1;background-position:0 7px,-40px 0}
+  30%{opacity:.85;background-position:0 -13px,60px 0}
+  50%{opacity:1;background-position:0 21px,-90px 0}
+  70%{opacity:.6;background-position:0 -5px,30px 0}
+  88%{opacity:.25;background-position:0 9px,0 0}
+  100%{opacity:0;background-position:0 0,0 0}
+}
+.l-sicko-workshop .sk-wg::before,.l-sicko-workshop .sk-wg::after{animation-timing-function:steps(1,end)}
+
+/* ---------- hero title: MODE ⇄ WORKSHOP glitch (RGB split + slice jitter on each cut) ---------- */
+.l-sicko-workshop .sk-glitch .sk-tcv{animation:sk-tglitch .42s steps(1,end)}
+@keyframes sk-tglitch{
+  0%{translate:-14px 0;clip-path:inset(0 0 58% 0);filter:drop-shadow(6px 0 0 #FF2E63) drop-shadow(-6px 0 0 #2AB7FF)}
+  14%{translate:18px 0;clip-path:inset(40% 0 22% 0)}
+  28%{translate:-8px 4px;clip-path:inset(12% 0 50% 0);filter:drop-shadow(-5px 0 0 #FF2E63) drop-shadow(5px 0 0 #2AB7FF)}
+  42%{translate:10px -3px;clip-path:inset(62% 0 0 0)}
+  56%{translate:-4px 0;clip-path:inset(0 0 0 0);filter:drop-shadow(3px 0 0 #FF2E63) drop-shadow(-3px 0 0 #2AB7FF)}
+  72%{translate:5px 0;filter:none}
+  86%,100%{translate:0 0;clip-path:none;filter:none}
+}
+html.is-touch .l-sicko-workshop .sk-glitch .sk-tcv,html.lite .l-sicko-workshop .sk-glitch .sk-tcv{animation-name:sk-tglitch-lite}
+@keyframes sk-tglitch-lite{0%{translate:-12px 0;clip-path:inset(0 0 58% 0)}20%{translate:14px 0;clip-path:inset(40% 0 22% 0)}40%{translate:-6px 0;clip-path:inset(12% 0 50% 0)}60%{translate:6px 0;clip-path:inset(62% 0 0 0)}80%,100%{translate:0 0;clip-path:none}}
+
+/* ---------- "#" structures: four crossing tapes with endless hashtag marquees ----------
+   Two near-horizontal tapes cross two near-vertical ones, like a # sign. Scrolling through,
+   the pairs spread apart and the whole # zooms out. Scroll timelines where supported;
+   elsewhere layouts/sicko-workshop.js feeds --xp (0 → 1). */
+.l-sicko-workshop .sk-x{position:relative;height:78svh;overflow:clip;background:var(--xbg);contain:paint;content-visibility:auto;contain-intrinsic-size:auto 78svh}
+.l-sicko-workshop .sk-x0{--xbg:repeating-linear-gradient(0deg,rgba(255,90,54,.07) 0 1px,transparent 1px 5px),#24100F;--ta:#FF5A36;--tfa:#14100E;--tb:#EDE4D0;--tfb:#14100E}
+.l-sicko-workshop .sk-x1{--xbg:#07083A;--ta:#FFD400;--tfa:#120A10;--tb:#FF7A00;--tfb:#07083A}
+.l-sicko-workshop .sk-x2{--xbg:#04101F;--ta:#2AB7FF;--tfa:#04101F;--tb:#D9B26A;--tfb:#04101F}
+.l-sicko-workshop .sk-hash{position:absolute;inset:0;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);scale:calc(1.45 - var(--xp,.5) * .75);will-change:transform}
+.l-sicko-workshop .sk-tape{position:absolute;left:50%;top:50%;display:flex;align-items:center;overflow:hidden;
+  width:180vw;margin-left:-90vw;height:clamp(44px,6.5vw,78px);margin-top:calc(clamp(44px,6.5vw,78px) / -2);
+  background:var(--ta);color:var(--tfa);border-block:3px solid var(--tfa);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.l-sicko-workshop .sk-tape.h2,.l-sicko-workshop .sk-tape.v1{background:var(--tb);color:var(--tfb);border-color:var(--tfb)}
+.l-sicko-workshop .sk-tape.v{width:150svh;margin-left:-75svh}
+.l-sicko-workshop .sk-tape.h1{rotate:calc(-5deg - var(--xp,.5) * 6deg);translate:0 calc(-3vh - var(--xp,.5) * 20vh)}
+.l-sicko-workshop .sk-tape.h2{rotate:calc(-5deg - var(--xp,.5) * 6deg);translate:0 calc(3vh + var(--xp,.5) * 20vh)}
+.l-sicko-workshop .sk-tape.v1{rotate:calc(78deg + var(--xp,.5) * 5deg);translate:calc(-4vw - var(--xp,.5) * 22vw) 0}
+.l-sicko-workshop .sk-tape.v2{rotate:calc(78deg + var(--xp,.5) * 5deg);translate:calc(4vw + var(--xp,.5) * 22vw) 0}
+.l-sicko-workshop .sk-tape.v1,.l-sicko-workshop .sk-tape.v2{z-index:1}
+.l-sicko-workshop .sk-tape.h2{z-index:2}
+.l-sicko-workshop .sk-tr{display:flex;align-items:center;flex:none;width:max-content;gap:.7em;padding-inline:.35em;white-space:nowrap;
+  font:900 clamp(22px,3.4vw,42px)/1 var(--display);font-stretch:125%;letter-spacing:-.01em;text-transform:uppercase;
+  animation:sk-marq 26s linear infinite;will-change:transform}
+.l-sicko-workshop .sk-tr i{font-style:normal;font-family:'VT323',monospace;font-weight:400;opacity:.8}
+.l-sicko-workshop .sk-tape.h2 .sk-tr,.l-sicko-workshop .sk-tape.v1 .sk-tr{font-family:'VT323',monospace;font-weight:400;font-stretch:100%;font-size:clamp(26px,4vw,50px);letter-spacing:.02em}
+.l-sicko-workshop .sk-tape.rv .sk-tr{animation-direction:reverse}
+.l-sicko-workshop .sk-tape.v .sk-tr{animation-duration:20s}
+@keyframes sk-marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@supports (animation-timeline: view()){
+  .l-sicko-workshop .sk-hash{animation:sk-xzoom linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .l-sicko-workshop .sk-tape.h1{animation:sk-xh1 linear both;animation-timeline:view(block);animation-range:cover 0% cover 100%}
+  .l-sicko-workshop .sk-tape.h2{animation:sk-xh2 linear both;animation-timeline:view(block);animation-range:cover 0% cover 100%}
+  .l-sicko-workshop .sk-tape.v1{animation:sk-xv1 linear both;animation-timeline:view(block);animation-range:cover 0% cover 100%}
+  .l-sicko-workshop .sk-tape.v2{animation:sk-xv2 linear both;animation-timeline:view(block);animation-range:cover 0% cover 100%}
+}
+@keyframes sk-xzoom{from{scale:1.45}to{scale:.7}}
+@keyframes sk-xh1{from{rotate:-5deg;translate:0 -3vh}to{rotate:-11deg;translate:0 -23vh}}
+@keyframes sk-xh2{from{rotate:-5deg;translate:0 3vh}to{rotate:-11deg;translate:0 23vh}}
+@keyframes sk-xv1{from{rotate:78deg;translate:-4vw 0}to{rotate:83deg;translate:-26vw 0}}
+@keyframes sk-xv2{from{rotate:78deg;translate:4vw 0}to{rotate:83deg;translate:26vw 0}}
+@media (max-width:640px){
+  .l-sicko-workshop .sk-x{height:62svh;contain-intrinsic-size:auto 62svh}
+  .l-sicko-workshop .sk-tape.v{width:120svh;margin-left:-60svh}
+  @keyframes sk-xv1{from{rotate:78deg;translate:-8vw 0}to{rotate:83deg;translate:-34vw 0}}
+  @keyframes sk-xv2{from{rotate:78deg;translate:8vw 0}to{rotate:83deg;translate:34vw 0}}
+}
+@media (prefers-reduced-motion:reduce){
+  .l-sicko-workshop .sk-tr{animation:none}
+  .l-sicko-workshop .sk-hash,.l-sicko-workshop .sk-tape{animation:none!important}
+  .l-sicko-workshop .sk-glitch .sk-tcv{animation:none}
+}

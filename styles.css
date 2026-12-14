@@ -1392,8 +1392,18 @@ html.is-touch .l-sicko-workshop .sk-glitch .sk-tcv,html.lite .l-sicko-workshop .
   @keyframes sk-xv1{from{rotate:78deg;translate:-8vw 0}to{rotate:83deg;translate:-34vw 0}}
   @keyframes sk-xv2{from{rotate:78deg;translate:8vw 0}to{rotate:83deg;translate:34vw 0}}
 }
+/* reduced motion (Android "Remove animations" turns this on): nothing moves by itself, but the
+   tapes still follow the user's own scroll: they spread apart (no zoom) and the text slides
+   a short way with the scroll instead of looping. */
+@keyframes sk-marq-s{from{translate:0 0}to{translate:-8% 0}}
 @media (prefers-reduced-motion:reduce){
-  .l-sicko-workshop .sk-tr{animation:none}
-  .l-sicko-workshop .sk-hash,.l-sicko-workshop .sk-tape{animation:none!important}
+  .l-sicko-workshop .sk-hash{animation:none!important;scale:1.075}
+  .l-sicko-workshop .sk-x .sk-tape .sk-tr{animation:none;will-change:translate;translate:calc(var(--xp,.5) * -8%) 0}
+  .l-sicko-workshop .sk-x .sk-tape.rv .sk-tr{translate:calc((var(--xp,.5) - 1) * 8%) 0}
+  @supports (animation-timeline: view()){
+    .l-sicko-workshop .sk-x{view-timeline:--skx block}
+    .l-sicko-workshop .sk-x .sk-tape .sk-tr{animation:sk-marq-s linear both;animation-timeline:--skx;animation-range:cover 0% cover 100%}
+    .l-sicko-workshop .sk-x .sk-tape.rv .sk-tr{animation-direction:reverse}
+  }
   .l-sicko-workshop .sk-glitch .sk-tcv{animation:none}
 }

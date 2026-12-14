@@ -83,6 +83,27 @@
     return { stop };
   })();
 
+  /* ---------- anchor links land on their target ----------
+     Sections below are rendered lazily (content-visibility), so they grow while a smooth scroll
+     is under way and the browser stops short of the target. Once the scroll settles, re-aim. */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    const el = a && a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    if (!el) return;
+    let tries = 0, t = 0;
+    const done = () => { clearTimeout(t); removeEventListener('scroll', settle); removeEventListener('touchstart', done); };
+    const check = () => {
+      const off = el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+      const atEnd = scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
+      if (Math.abs(off) > 2 && !(off > 0 && atEnd) && ++tries < 4) el.scrollIntoView({ behavior: device.reduce ? 'auto' : 'smooth' });
+      else done();
+    };
+    const settle = () => { clearTimeout(t); t = setTimeout(check, 160); };
+    addEventListener('scroll', settle, { passive: true });
+    addEventListener('touchstart', done, { passive: true }); /* the user took over */
+    settle();
+  });
+
   /* ---------- auto scroll (button in the theme bar) ---------- */
   const autoScroll = (() => {
     let raf = 0, last = 0, acc = 0, lastSet = -1;
@@ -104,9 +125,10 @@
       start() {
         smooth.stop();
         if (scrollY >= document.documentElement.scrollHeight - innerHeight - 1) window.scrollTo({ top: 0, behavior: 'instant' });
-        last = 0; acc = 0; lastSet = -1; raf = requestAnimationFrame(frame); renderTools();
+        last = 0; acc = 0; lastSet = -1; rc.add('autoscrolling'); /* scroll snapping would hold the slow glide in place */
+        raf = requestAnimationFrame(frame); renderTools();
       },
-      stop() { if (!raf) return; cancelAnimationFrame(raf); raf = 0; renderTools(); },
+      stop() { if (!raf) return; cancelAnimationFrame(raf); raf = 0; rc.remove('autoscrolling'); renderTools(); },
       toggle() { raf ? api.stop() : api.start(); }
     };
     return api;

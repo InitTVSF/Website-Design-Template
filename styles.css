@@ -1258,6 +1258,13 @@ html.lite .l-sicko-workshop .sk-nav,html.lite .l-sicko-workshop .sk-dock,html.li
   .l-sicko-workshop .sk-heat{display:none}
 }
 
+/* phones: controlled scrolling. One fling stops at the next block (hero, section, # strip,
+   beat switch, footer) instead of flying to the bottom. Inside blocks taller than the screen,
+   scrolling stays free; snapping only happens at the block edges. Paused during auto-scroll. */
+html.is-touch:has(.l-sicko-workshop):not(.gated):not(.autoscrolling){scroll-snap-type:y mandatory}
+html.is-touch .l-sicko-workshop>:is(header,section,footer,.sk-x){scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:64px}
+html.is-touch .l-sicko-workshop>.sk-switch{scroll-margin-top:0}
+
 /* entry screen for the Sicko Workshop theme */
 html[data-theme=sicko] .gate-t{font-weight:900;font-stretch:125%;letter-spacing:-.045em}
 html[data-theme=sicko]:not(.lite):not(.is-touch) .gate-t{filter:url(#sk-rough)}

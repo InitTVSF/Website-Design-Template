@@ -424,7 +424,7 @@ ${hashX(2, tags)}
        elsewhere this loop feeds them --in */
     const nativeWipe = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
     const wipes = nativeWipe || reduce ? [] : [...app.querySelectorAll('.sk-w')];
-    const hashes = nativeWipe || reduce ? [] : [...app.querySelectorAll('.sk-x')]; /* fallback: fed --xp */
+    const hashes = nativeWipe ? [] : [...app.querySelectorAll('.sk-x')]; /* fallback: fed --xp (also with reduced motion: the tapes follow the scroll) */
     const label = (i) => `ERA ${E[i].n} · ${E[i].year}`;
     const setEra = (i) => {
       if (i === era) return;

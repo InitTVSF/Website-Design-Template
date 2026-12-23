@@ -48,5 +48,8 @@ window.GATES = {
   kny:    { kicker: '最終選別 · Mount Fujikasane', title: 'FINAL SELECTION', sub: 'Survive the night. Build something before sunrise.', enter: 'Draw your blade', mute: 'Enter without sound', glyph: '滅', style: 'slash' },
 
   /* ---------- Sicko Workshop (beat switch + soundtrack) ---------- */
-  sicko:  { kicker: 'C:\\> RUN SICKO.EXE · 1997 → 2026', title: 'SICKO MODE', sub: 'Two days, three eras, one showcase. Turn your sound up.', enter: 'Press play', mute: 'Enter on mute', glyph: '⏻', style: 'mosh', scramble: true }
+  sicko:  { kicker: 'C:\\> RUN SICKO.EXE · 1997 → 2026', title: 'SICKO MODE', sub: 'Two days, three eras, one showcase. Turn your sound up.', enter: 'Press play', mute: 'Enter on mute', glyph: '⏻', style: 'mosh', scramble: true },
+
+  /* ---------- Paper Globe (spin-to-navigate globe) ---------- */
+  globe:  { kicker: 'One paper world · Every stop is part of the event', sub: 'Spin the wheel to travel between the pages.', enter: 'Spin the globe', glyph: '◍', style: 'iris' }
 };

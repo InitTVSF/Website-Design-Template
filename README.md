@@ -10,6 +10,14 @@ A static site (plain HTML, CSS and JS, with no build step). A floating bar at th
 | Type 2 · poster template | Character-led page: poster hero, command terminal, dossier, schedule as code, side quests | Doomsday, Ultron |
 | Type 2 · manga template | Manga-volume page: book spine, panel-grid hero, radar dossier, chapter contents, roster, collage, trading-card pass | Attack on Titan, Demon Slayer |
 | Sicko Workshop (`sicko-workshop`) | Workshop showcase in three eras (1997 beige → 2009 thermal → 2026 LED), with scroll-driven beat switches and a soundtrack | Sicko Mode |
+| Paper Globe (`globe`) | The whole site is a paper dot globe: a curved wheel of pages spins the globe to each page's city, and the leaf on the right shows the page | Paper Globe Hack |
+
+### Paper Globe (`?theme=globe`)
+The site is one paper dot globe. A curved wheel beside it lists every page: About, Info, each track, Schedule, Prizes, FAQ, Other designs and Register. Turn the wheel (drag, mouse wheel, arrow keys or the top nav), or grab the globe and spin it by hand. The globe flies to the page's city, that country turns red and lifts off like a paper cut-out, a pin drops on the city, and the leaf on the right shows the page.
+- **Cities:** each page sits in a city that fits it (Info in Greenwich, AI & ML in Montreal, Schedule in Bern …). Change them, and the home campus city, in `themes-globe.js`. Track entries pair with `SITE.tracks` by position.
+- **Content:** everything in the leaf comes from `content.js`. Register posts to `formEndpoint`, or runs in demo mode when it is empty.
+- **Links:** each page has its own address, e.g. `?theme=globe#schedule` or `#track-ai-ml`.
+- **Map:** `assets/globe/countries-110m.json` (Natural Earth, public domain, via world-atlas). d3-geo and topojson-client load from jsDelivr the first time the design opens. Serve over http (`npx serve .`): the map does not load from `file://`.
 
 ### Sicko Workshop (`?theme=sicko`)
 A workshop page that moves from old tech to new as you scroll. It has three eras, and every transition is tied to the scroll position:

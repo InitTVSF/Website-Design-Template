@@ -503,5 +503,5 @@
   }
 
   window.LAYOUTS = window.LAYOUTS || {};
-  window.LAYOUTS[KEY] = { label: 'Paper Globe', name: 'One globe, a wheel of pages, a leaf for each', render, mount };
+  window.LAYOUTS[KEY] = { type: 'Type 3', label: 'Paper Globe', name: 'One globe, a wheel of pages, a leaf for each', render, mount };
 })();

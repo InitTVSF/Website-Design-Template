@@ -33,5 +33,6 @@
   }
 
   window.LAYOUTS = window.LAYOUTS || {};
+  /* add  type: 'Type 2'  to show this layout under an existing design type in the theme bar */
   window.LAYOUTS[KEY] = { label: 'Type N', name: 'Describe the layout', render, mount };
 })();

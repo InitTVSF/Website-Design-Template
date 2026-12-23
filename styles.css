@@ -791,6 +791,7 @@ html.motion .mo.mo-in .kick,html.motion .kick.mo.mo-in{letter-spacing:.14em;opac
   .btn::after{display:none}
 }
 .tbar .tool[hidden]{display:none}
+.tbar .tool.spd{width:auto;min-width:40px;padding:0 8px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 
 /* "tap for sound" hint (type2.js): browsers allow sound only after a click/tap/key */
 .t2-soundhint{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:91;

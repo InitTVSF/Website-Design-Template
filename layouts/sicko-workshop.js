@@ -1128,5 +1128,5 @@ ${hashX(2, tags)}
   }
 
   window.LAYOUTS = window.LAYOUTS || {};
-  window.LAYOUTS[KEY] = { label: 'Sicko Workshop', name: 'Beat switch: three eras, old tech to new', render, mount };
+  window.LAYOUTS[KEY] = { type: 'Type 2', label: 'Sicko Workshop', name: 'Beat switch: three eras, old tech to new', render, mount };
 })();

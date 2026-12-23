@@ -9,8 +9,8 @@ A static site (plain HTML, CSS and JS, with no build step). A floating bar at th
 | Type 1 | Long-scroll fest page | Hyakki Hack, Treasure Tech Hunt, Code Escape, Hanami Hack, Oni CTF, Paper Prototype, Render Night, Hack the Archive, Robo Rōnin, Prompt Wars, Cipher Night |
 | Type 2 · poster template | Character-led page: poster hero, command terminal, dossier, schedule as code, side quests | Doomsday, Ultron |
 | Type 2 · manga template | Manga-volume page: book spine, panel-grid hero, radar dossier, chapter contents, roster, collage, trading-card pass | Attack on Titan, Demon Slayer |
-| Sicko Workshop (`sicko-workshop`) | Workshop showcase in three eras (1997 beige → 2009 thermal → 2026 LED), with scroll-driven beat switches and a soundtrack | Sicko Mode |
-| Paper Globe (`globe`) | The whole site is a paper dot globe: a curved wheel of pages spins the globe to each page's city, and the leaf on the right shows the page | Paper Globe Hack |
+| Type 2 · Sicko Workshop (`sicko-workshop`) | Workshop showcase in three eras (1997 beige → 2009 thermal → 2026 LED), with scroll-driven beat switches and a soundtrack | Sicko Mode |
+| Type 3 · Paper Globe (`globe`) | The whole site is a paper dot globe: a curved wheel of pages spins the globe to each page's city, and the leaf on the right shows the page | Paper Globe Hack |
 
 ### Paper Globe (`?theme=globe`)
 The site is one paper dot globe. A curved wheel beside it lists every page: About, Info, each track, Schedule, Prizes, FAQ, Other designs and Register. Turn the wheel (drag, mouse wheel, arrow keys or the top nav), or grab the globe and spin it by hand. The globe flies to the page's city, that country turns red and lifts off like a paper cut-out, a pin drops on the city, and the leaf on the right shows the page.
@@ -71,7 +71,7 @@ event-site/
 3. Give themes `layout: 'type2'` in `themes.js`.
 4. Put its CSS under `.l-type2` in the marked section of `styles.css`.
 
-The bar orders designs by type. Its type chip jumps to the next type once there is more than one.
+The bar orders designs by type. Its type chip jumps to the next type once there is more than one. A layout file can join an existing type instead of starting its own: add `type: 'Type 2'` to its `window.LAYOUTS` entry (Sicko Workshop does this; Paper Globe is `Type 3`).
 
 ## Deploy on Vercel
 

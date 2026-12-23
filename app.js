@@ -107,7 +107,10 @@
   /* ---------- auto scroll (button in the theme bar) ---------- */
   const autoScroll = (() => {
     let raf = 0, last = 0, acc = 0, lastSet = -1;
-    const speed = () => (device.mobile ? 55 : 80); /* px per second */
+    /* speed chip beside the button cycles these multipliers; the choice is remembered */
+    const SPEEDS = [0.5, 1, 1.5, 2, 3];
+    let mult = SPEEDS.includes(+store.get('ev-scroll-speed')) ? +store.get('ev-scroll-speed') : 1;
+    const speed = () => (device.mobile ? 55 : 80) * mult; /* px per second */
     const frame = (now) => {
       if (lastSet >= 0 && Math.abs(scrollY - lastSet) > 3) return api.stop(); /* user scrolled themselves */
       const dt = Math.min(64, now - (last || now)); last = now;
@@ -129,7 +132,9 @@
         raf = requestAnimationFrame(frame); renderTools();
       },
       stop() { if (!raf) return; cancelAnimationFrame(raf); raf = 0; rc.remove('autoscrolling'); renderTools(); },
-      toggle() { raf ? api.stop() : api.start(); }
+      toggle() { raf ? api.stop() : api.start(); },
+      speed: () => mult,
+      nextSpeed() { mult = SPEEDS[(SPEEDS.indexOf(mult) + 1) % SPEEDS.length]; store.set('ev-scroll-speed', String(mult)); renderTools(); }
     };
     return api;
   })();
@@ -181,9 +186,11 @@
   }
   const params = new URLSearchParams(location.search);
 
-  /* Themes ordered by design type (Type 1 first, then Type 2 …). Themes whose layout file isn't loaded are skipped. */
-  const TYPES = Object.keys(LAYOUTS);
-  const TH = TYPES.flatMap((k) => window.THEMES.filter((t) => (t.layout || 'type1') === k));
+  /* Themes ordered by design type (Type 1 first, then Type 2 …). A layout joins a design type with
+     `type: 'Type 2'` on its LAYOUTS entry (default: its own label). Themes whose layout file isn't loaded are skipped. */
+  const typeOf = (t) => { const L = LAYOUTS[t.layout || 'type1']; return L && (L.type || L.label); };
+  const TYPES = [...new Set(Object.values(LAYOUTS).map((L) => L.type || L.label))];
+  const TH = TYPES.flatMap((g) => window.THEMES.filter((t) => typeOf(t) === g));
   const byId = (id) => TH.find((t) => t.id === id);
 
   let theme = byId(params.get('theme')) || byId(store.get('ev-theme')) || byId(S.defaultTheme) || TH[0];
@@ -232,8 +239,8 @@
   const barOn = S.showThemeBar && params.get('bar') !== '0';
   const step = (d) => setTheme(TH[(TH.indexOf(theme) + d + TH.length) % TH.length]);
   const nextType = () => {
-    const k = TYPES[(TYPES.indexOf(theme.layout || 'type1') + 1) % TYPES.length];
-    const t = TH.find((x) => (x.layout || 'type1') === k); if (t) setTheme(t);
+    const g = TYPES[(TYPES.indexOf(typeOf(theme)) + 1) % TYPES.length];
+    const t = TH.find((x) => typeOf(x) === g); if (t) setTheme(t);
   };
 
   function renderBar() {
@@ -248,6 +255,7 @@
         if (b.dataset.go) step(+b.dataset.go);
         else if (b.dataset.type) nextType();
         else if (b.dataset.act === 'scroll') autoScroll.toggle();
+        else if (b.dataset.act === 'speed') autoScroll.nextSpeed();
         else if (b.dataset.act === 'sound' && helpers.audio) { helpers.audio.toggle(); renderTools(); }
       };
       document.addEventListener('keydown', (e) => {
@@ -256,17 +264,18 @@
         if (e.key === ']') step(1);
       });
     }
-    const key = theme.layout || 'type1', inType = TH.filter((x) => (x.layout || 'type1') === key);
+    const grp = typeOf(theme), inType = TH.filter((x) => typeOf(x) === grp);
     const multi = TYPES.length > 1;
     haptic(8);
     bar.innerHTML = `
       <button class="arw" type="button" data-go="-1" aria-label="Previous design">‹</button>
-      <button class="type" type="button" data-type="1" ${multi ? '' : 'disabled'} title="${multi ? 'Jump to next design type' : 'Only one design type so far'}">${esc(LAYOUTS[key].label)}</button>
+      <button class="type" type="button" data-type="1" ${multi ? '' : 'disabled'} title="${multi ? 'Jump to next design type' : 'Only one design type so far'}">${esc(grp)}</button>
       <span class="cur"><span class="sw" aria-hidden="true">${[theme.vars.bg, theme.vars.acc, theme.vars.hi, theme.vars.fg].map((c) => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(theme.label)}</b><small>${inType.indexOf(theme) + 1}/${inType.length}</small></span>
       <button class="arw" type="button" data-go="1" aria-label="Next design">›</button>
       <span class="sep" aria-hidden="true"></span>
       <button class="tool" type="button" data-act="sound" aria-label="Background sound"></button>
-      <button class="tool" type="button" data-act="scroll" aria-label="Auto scroll"></button>`;
+      <button class="tool" type="button" data-act="scroll" aria-label="Auto scroll"></button>
+      <button class="tool spd" type="button" data-act="speed"></button>`;
     renderTools();
   }
 
@@ -287,6 +296,13 @@
       scr.classList.toggle('on', on); scr.setAttribute('aria-pressed', String(on));
       scr.title = on ? 'Stop auto scroll' : 'Auto scroll the page';
       scr.textContent = on ? '❚❚' : '⇣';
+    }
+    const spd = bar.querySelector('[data-act=speed]');
+    if (spd) {
+      const m = autoScroll.speed();
+      spd.textContent = m + '×';
+      spd.setAttribute('aria-label', `Auto scroll speed ${m} times, press to change`);
+      spd.title = `Auto-scroll speed: ${m}× (click to change)`;
     }
   }
 

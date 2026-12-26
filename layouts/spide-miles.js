@@ -134,7 +134,7 @@
       <figure class="sm-pan sm-pan-top"><img src="${esc(im.collage.top)}" alt="" loading="lazy" decoding="async"></figure>
       <figure class="sm-pan sm-pan-mid">${skyline(hash(t.id))}
         <blockquote>“${esc(about[1].quote || c.motto)}”</blockquote></figure>
-      <figure class="sm-pan sm-pan-fig" aria-hidden="true" style="background-image:url('${esc(im.collage.fig)}')"></figure>
+      <figure class="sm-pan sm-pan-fig" aria-hidden="true"><i class="sm-bgimg" style="background-image:url('${esc(im.collage.fig)}')"></i></figure>
       <div class="sm-pan sm-pan-pink">
         <p class="sm-pk">${esc(c.aboutKicker)}</p>
         <p class="sm-pb">${esc(c.aboutBig)}</p>
@@ -315,6 +315,7 @@
     <p class="sm-marquee" aria-hidden="true"><span>${esc(c.marquee)} // ${esc(c.marquee)} //&nbsp;</span></p>
     <p class="sm-prog"><i id="cin-prog"></i></p>
   </div>
+  <button type="button" class="sm-tap" id="cin-tap" hidden><i aria-hidden="true">🔊</i> Tap for sound</button>
   <div class="sm-cin-prompt" id="cin-msg" hidden>
     <p class="sm-lq">${esc(c.leapQuote[0])}<b>${esc(c.leapQuote[1])}</b><span>${esc(c.leapQuote[2])}</span></p>
     <button type="button" class="sm-btn sm-cin-play" id="cin-play" hidden>▶ Take the leap</button>
@@ -444,7 +445,8 @@
     };
     const playBtn = $('cin-play'), missing = $('cin-missing');
     let broken = false;
-    const setMute = (m) => { vid.muted = m; mute.textContent = m ? '🔇' : '🔊'; mute.setAttribute('aria-pressed', String(m)); };
+    const tap = $('cin-tap');
+    const setMute = (m) => { vid.muted = m; mute.textContent = m ? '🔇' : '🔊'; mute.setAttribute('aria-pressed', String(m)); if (!m) tap.hidden = true; };
     const prompt = (why) => { msg.hidden = false; playBtn.hidden = why !== 'blocked'; missing.hidden = why !== 'missing'; (why === 'blocked' ? playBtn : $('cin-skip')).focus({ preventScroll: true }); };
     /* sound if the visitor allows it, else muted, else a play button */
     const play = () => {
@@ -453,7 +455,8 @@
       setMute(store.get('ev-sound') === '0');
       vid.play().catch((err) => {
         if (broken || (err && err.name !== 'NotAllowedError')) return;
-        setMute(true); vid.play().catch(() => { if (!broken) prompt('blocked'); });
+        /* no click yet (this design skips the entry screen): play muted and offer sound */
+        setMute(true); vid.play().then(() => { tap.hidden = false; }, () => { if (!broken) prompt('blocked'); });
       });
     };
     /* show the cinema; start = false keeps it waiting (paused) until play() */
@@ -475,8 +478,12 @@
     });
     on(vid, 'ended', close);
     on(mute, 'click', () => setMute(!vid.muted));
+    const unmute = () => { if (!vid.muted || tap.hidden) return; store.set('ev-sound', '1'); setMute(false); vid.play().catch(() => {}); $('cin-skip').focus({ preventScroll: true }); };
+    on(tap, 'click', unmute);
+    on(vid, 'click', unmute);
     on($('cin-skip'), 'click', close);
-    on(cin, 'keydown', (e) => {
+    on(document, 'keydown', (e) => { /* document-level: a click on the video drops focus out of the dialog */
+      if (cin.hidden) return;
       if (e.key === 'Escape') { e.preventDefault(); close(); }
       if (e.key === 'Tab') { /* keep focus inside the dialog */
         const f = [...cin.querySelectorAll('button')]; const i = f.indexOf(document.activeElement);
@@ -640,6 +647,33 @@
 
     /* ---------- footer THWIP test ---------- */
     on($('thwip'), 'click', (e) => { const r = e.currentTarget.getBoundingClientRect(); decal(r.left + r.width / 2 - 50, r.top - 40, 'THWIP! 🕸️'); thwip(); haptic(15); });
+
+    /* ---------- scroll animations: images, borders, type ----------
+       Scroll-driven (animation-timeline: view()) so they play forwards scrolling down and backwards
+       scrolling up. Without that support, an observer toggles .sm-on as elements enter and leave. */
+    const FX = {
+      'sm-a-img': '.sm-pan img, .sm-pan-fig .sm-bgimg, .sm-now-art, .sm-fwin',
+      'sm-a-pop': '.sm-sheet-fig, .sm-bounty-stage img',
+      'sm-a-tilt': '.sm-card, .sm-pass, .sm-prize',
+      'sm-bd': '.sm-frame, .sm-prize, .sm-acc details, .sm-term, .sm-specials > div, .sm-now-card, .sm-day, .sm-pass, .sm-thwip-box',
+      'sm-a-type': '.sm-h2',
+      'sm-a-badge': '.sm-badge',
+      'sm-a-word': '.sm-poster-word, .sm-bounty-word',
+      'sm-a-num': '.sm-amt, .sm-specials b, .sm-stats b, .sm-fbox div:first-child dd',
+      'sm-a-ink': '.sm-script span',
+      'sm-a-hero': '.sm-hero-art, .sm-hero-copy'
+    };
+    if (!device.reduce) {
+      const fxEls = [];
+      Object.entries(FX).forEach(([cls, sel]) => app.querySelectorAll(sel).forEach((el) => { el.classList.add(cls); fxEls.push(el); }));
+      const viewTL = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
+      if (!viewTL && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('sm-noview');
+        const fio = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('sm-on', e.isIntersecting)), { threshold: 0.15 });
+        fxEls.forEach((el) => fio.observe(el));
+        offs.push(() => { fio.disconnect(); document.documentElement.classList.remove('sm-noview'); });
+      }
+    }
 
     try { console.log('%cWith great power comes great code. 🕷️', 'font:700 14px monospace;color:#E11D48;background:#050608;padding:8px 12px;text-shadow:2px 2px #00F3FF'); } catch (e) {}
 

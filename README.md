@@ -16,7 +16,9 @@ A static site (plain HTML, CSS and JS, with no build step). A floating bar at th
 ### Spide Miles (`?theme=spidey`)
 A port of the Aarambh 4.0 Spider-Verse fest page ([Mk-D-01/Spide-Miles](https://github.com/Mk-D-01/Spide-Miles)). Each section is built to match a reference board in `inspo/Spide-Miles/assets`:
 - **Hero:** one screen, two columns: the figure with an outlined wordmark behind it (55%), and the copy, countdown and CTAs on a dark scrim (45%). It uses one crimson accent (`#E11D48`) for CTAs, the active-nav underline and the glow, and cyan only for the live dot.
+- **Intro:** no entry screen (`skip: true` in `gates.js`). The Leap of Faith plays the moment the page opens. Browsers only allow sound after a click, so it starts muted with a pulsing *Tap for sound* pill; tapping the pill or the video turns sound on.
 - **Now playing** (`spiderverse-hero.jpg`): opens the Leap of Faith cinema (HUD, progress bar, THWIIIP flash at the climax). Esc or *Enter festival* closes it.
+- **Scroll motion:** as you scroll, images zoom and come back from greyscale, borders draw themselves, headings skew in, and numbers and stickers pop. It all runs in reverse on the way back up. Driven by CSS scroll timelines (`animation-timeline: view()`), with an IntersectionObserver fallback for older browsers; lighter on phones and `lite` mode, and off for reduced motion.
 - **The verse** (`collage-fit.jpg`): slanted comic panels on a red sheet. The upside-down skyline is drawn in code.
 - **Meet the spiders** (`meet-spiders.jpg`): six personas paired with `SITE.tracks` by position, each with its own palette (Spider-Noir is greyscale). Arrow keys move between tabs. *Join this track* preselects the track in the form.
 - **Timeline** (`poster-spiderman.jpg`) and **Bounty** (`poster-arms-crossed.jpg`): editorial poster and giant-word layouts.

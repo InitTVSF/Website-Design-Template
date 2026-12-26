@@ -23,6 +23,8 @@
                 'mosh'     datamosh melt (blocks tear and smear away)
               default: 'curtain' (Type 1), 'glitch' (Type 2)
      scramble true = title decodes from random characters on open
+     skip     true = no entry screen for this theme; it opens with its own intro
+              (Spide Miles plays the Leap of Faith straight away, muted until tapped)
 
    Colours, fonts and texture always come from the theme itself (themes.js / themes-type2.js).
    Turn the whole screen on/off with  gate:  in content.js, or add ?gate=0 to the URL.
@@ -54,5 +56,5 @@ window.GATES = {
   globe:  { kicker: 'One paper world · Every stop is part of the event', sub: 'Spin the wheel to travel between the pages.', enter: 'Spin the globe', glyph: '◍', style: 'iris' },
 
   /* ---------- Spide Miles (Spider-Verse comic fest) ---------- */
-  spidey: { kicker: 'Codev presents · Earth-1610', title: 'AARAMBH 4.0', sub: "When will I know I'm ready? You won't. It's a leap of faith.", enter: 'Take the leap', mute: 'Leap in silence', glyph: '🕷', style: 'glitch', scramble: true }
+  spidey: { kicker: 'Codev presents · Earth-1610', title: 'AARAMBH 4.0', sub: "When will I know I'm ready? You won't. It's a leap of faith.", enter: 'Take the leap', mute: 'Leap in silence', glyph: '🕷', style: 'glitch', scramble: true, skip: true /* no button: the Leap of Faith plays straight away */ }
 };

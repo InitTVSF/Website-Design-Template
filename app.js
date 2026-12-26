@@ -316,6 +316,7 @@
     try { if (mode === 'session' && sessionStorage.getItem('ev-entered')) return; } catch (e) {}
 
     const t = theme, G = Object.assign({}, (window.GATES || {})[t.id]);
+    if (G.skip) return; /* the design opens with its own intro instead (e.g. Spide Miles' Leap of Faith) */
     const im = t.images || {}, type2 = (t.layout || 'type1') !== 'type1';
     const hasSound = !!helpers.audio;
     const poster = (im.video && im.video.poster) || (im.heroVideo && im.heroVideo.poster) || im.hero;

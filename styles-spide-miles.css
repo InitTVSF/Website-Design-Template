@@ -191,7 +191,8 @@ html[data-theme=spidey] .tbar{bottom:calc(20px + env(safe-area-inset-bottom,0px)
 .l-spide-miles .sm-pan-mid::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(0deg,rgba(255,214,170,.45),transparent)}
 .l-spide-miles .sm-pan-mid blockquote{z-index:1}
 .l-spide-miles .sm-pan-mid blockquote{position:absolute;right:4%;bottom:14%;margin:0;max-width:30ch;font:clamp(17px,2vw,24px)/1.15 var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:3px 3px 0 #050608;text-align:right}
-.l-spide-miles .sm-pan-fig{grid-column:4/9;grid-row:1/3;z-index:3;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);background:#0A0A0F no-repeat 53% 11%/230% auto}
+.l-spide-miles .sm-pan-fig{grid-column:4/9;grid-row:1/3;z-index:3;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);background:#0A0A0F}
+.l-spide-miles .sm-pan-fig .sm-bgimg{position:absolute;inset:0;background:no-repeat 53% 11%/230% auto}
 .l-spide-miles .sm-pan-pink{grid-column:1/8;grid-row:3;clip-path:polygon(0 0,100% 16%,88% 100%,0 100%);background:linear-gradient(130deg,#FF6FA6 0%,#C45AD8 55%,#FF9A7A 100%);padding:64px 22% 30px 36px;color:#fff}
 .l-spide-miles .sm-pk{font:400 20px/1.1 var(--body);margin:0}
 .l-spide-miles .sm-pb{font:800 clamp(26px,3vw,36px)/1.05 var(--body);margin:2px 0 14px}
@@ -485,6 +486,11 @@ html[data-theme=spidey] .tbar{bottom:calc(20px + env(safe-area-inset-bottom,0px)
 .l-spide-miles .sm-hud-top div{display:flex;gap:10px;flex:none}
 .l-spide-miles .sm-rec{width:10px;height:10px;border-radius:50%;background:var(--sm-red);animation:sm-pulse 1s infinite;flex:none}
 .l-spide-miles .sm-hud-btn{font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.6);padding:11px 14px;cursor:pointer;min-height:44px}
+.l-spide-miles .sm-tap{position:absolute;z-index:2;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:10px;font:700 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#fff;background:rgba(7,7,10,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:14px 22px;min-height:44px;cursor:pointer;animation:sm-tap 1.6s ease-in-out infinite}
+.l-spide-miles .sm-tap[hidden]{display:none}
+.l-spide-miles .sm-tap:hover{border-color:var(--sm-red)}
+@keyframes sm-tap{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.55)}50%{box-shadow:0 0 0 12px rgba(225,29,72,0)}}
+.l-spide-miles #cin-video{cursor:pointer}
 .l-spide-miles .sm-hud-skip{background:var(--sm-red);border-color:var(--sm-red)}
 .l-spide-miles .sm-hud-bot{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:18px 22px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
 .l-spide-miles .sm-marquee{margin:0 0 12px;overflow:hidden;white-space:nowrap;font:20px/1 var(--display);letter-spacing:.1em;color:var(--sm-yellow)}
@@ -520,3 +526,82 @@ html[data-theme=spidey] .tbar{bottom:calc(20px + env(safe-area-inset-bottom,0px)
 html.lite .l-spide-miles .sm-now-bg{filter:brightness(.3)}
 html.lite .l-spide-miles .sm-shimmer{display:none}
 html.sm-locked .tbar{opacity:0;pointer-events:none;transition:opacity .3s}
+
+
+/* =====================================================================
+   SCROLL ANIMATIONS (classes added in mount; see FX in the layout)
+   Every image, border and headline moves with the scroll position, both
+   down and back up. Individual transform properties (scale, rotate) are
+   used where an element already has a transform or the shared reveal's
+   translate, so nothing fights.
+   ===================================================================== */
+@property --bd{syntax:'<percentage>';inherits:false;initial-value:100%}
+.l-spide-miles .sm-bd{position:relative}
+.l-spide-miles .sm-bd::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;--bdc:var(--sm-cyan);
+  background:linear-gradient(var(--bdc),var(--bdc)) 0 0/var(--bd) 2px no-repeat,linear-gradient(var(--bdc),var(--bdc)) 100% 100%/var(--bd) 2px no-repeat,
+             linear-gradient(var(--bdc),var(--bdc)) 0 100%/2px var(--bd) no-repeat,linear-gradient(var(--bdc),var(--bdc)) 100% 0/2px var(--bd) no-repeat}
+.l-spide-miles .sm-prize.sm-bd::after,.l-spide-miles .sm-acc details.sm-bd::after,.l-spide-miles .sm-pass.sm-bd::after{--bdc:var(--sm-red)}
+.l-spide-miles .sm-frame.sm-bd::after{--bdc:var(--a);inset:-6px}
+.l-spide-miles .sm-day.sm-bd::after{--bdc:#fff}
+.l-spide-miles .sm-fwin{transform-origin:50% 50%}
+
+@keyframes sm-img{0%{transform:scale(1.28) translateY(7%);filter:grayscale(1) brightness(.45)}38%,62%{transform:scale(1.02) translateY(0);filter:none}100%{transform:scale(1.14) translateY(-6%);filter:grayscale(.5) brightness(.65)}}
+@keyframes sm-img-lite{0%{transform:scale(1.22) translateY(6%)}38%,62%{transform:scale(1.02) translateY(0)}100%{transform:scale(1.12) translateY(-5%)}}
+@keyframes sm-pop{0%{scale:1.18;filter:grayscale(1) brightness(.4)}38%,62%{scale:1;filter:none}100%{scale:1.08;filter:brightness(.7)}}
+@keyframes sm-pop-lite{0%{scale:1.15}38%,62%{scale:1}100%{scale:1.06}}
+@keyframes sm-tilt{0%{rotate:-6deg;scale:.86}35%,68%{rotate:0deg;scale:1}100%{rotate:4deg;scale:.94}}
+@keyframes sm-draw{0%{--bd:0%}32%,72%{--bd:100%}100%{--bd:0%}}
+@keyframes sm-type{0%{transform:skewX(-18deg) scale(.86);text-shadow:0 0 0 #000,0 0 0 transparent}36%,66%{transform:none;text-shadow:4px 4px 0 #000,9px 9px 0 rgba(0,243,255,.35)}100%{transform:skewX(10deg) scale(.95);text-shadow:4px 4px 0 #000,-9px -6px 0 rgba(225,29,72,.45)}}
+@keyframes sm-badge{0%{rotate:-22deg;scale:.3}28%{rotate:3deg;scale:1.12}38%,70%{rotate:0deg;scale:1}100%{rotate:10deg;scale:.85}}
+@keyframes sm-wordfx{0%{scale:1.4;filter:blur(10px)}40%,65%{scale:1;filter:none}100%{scale:.9;filter:blur(2px)}}
+@keyframes sm-wordfx-lite{0%{scale:1.3}40%,65%{scale:1}100%{scale:.92}}
+@keyframes sm-num{0%{scale:.45;rotate:-12deg}30%{scale:1.12;rotate:2deg}38%,72%{scale:1;rotate:0deg}100%{scale:.88;rotate:5deg}}
+@keyframes sm-ink{0%{clip-path:inset(-30% 100% -30% 0)}40%,100%{clip-path:inset(-30% -10% -30% 0)}}
+@keyframes sm-hero-art{to{transform:translateY(16%) scale(1.08)}}
+@keyframes sm-hero-copy{to{transform:translateY(-12%)}}
+
+@supports (animation-timeline:view()){
+  /* overflow:hidden makes a box a scroll container, so view() would measure the image against its own
+     frame and stick at the midpoint. clip looks the same but is not a scroll container. */
+  .l-spide-miles .sm-pan,.l-spide-miles .sm-now-card,.l-spide-miles .sm-fstage,.l-spide-miles .sm-bounty-stage,.l-spide-miles #prizes{overflow:clip}
+  .l-spide-miles .sm-now-card{view-timeline:--sm-now block}
+  .l-spide-miles .sm-a-img{animation:sm-img linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .l-spide-miles .sm-a-pop{animation:sm-pop linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .l-spide-miles .sm-a-tilt{animation:sm-tilt linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .l-spide-miles .sm-card.sm-a-tilt{animation-timeline:--sm-now}
+  .l-spide-miles .sm-bd::after{animation:sm-draw linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .l-spide-miles .sm-a-type{animation:sm-type linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .l-spide-miles .sm-a-badge{animation:sm-badge linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .l-spide-miles .sm-a-word{animation:sm-wordfx linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .l-spide-miles .sm-a-num{animation:sm-num linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .l-spide-miles .sm-a-ink{animation:sm-ink linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
+  .l-spide-miles .sm-hero-art.sm-a-hero{animation:sm-hero-art linear both;animation-timeline:scroll(root);animation-range:0 100vh}
+  .l-spide-miles .sm-hero-copy.sm-a-hero{animation:sm-hero-copy linear both;animation-timeline:scroll(root);animation-range:0 100vh}
+  /* the bounty figure sits behind the word: let the element (with its view) drive it */
+  .l-spide-miles .sm-a-word,.l-spide-miles .sm-a-ink{display:inline-block}
+  .l-spide-miles .sm-poster-word.sm-a-word{display:block}
+  html.lite .l-spide-miles .sm-a-img,html.is-touch .l-spide-miles .sm-a-img{animation-name:sm-img-lite}
+  html.lite .l-spide-miles .sm-a-pop,html.is-touch .l-spide-miles .sm-a-pop{animation-name:sm-pop-lite}
+  html.lite .l-spide-miles .sm-a-word,html.is-touch .l-spide-miles .sm-a-word{animation-name:sm-wordfx-lite}
+}
+
+/* fallback: no scroll timelines -> transitions toggled by an observer (still both ways) */
+html.sm-noview .l-spide-miles .sm-a-img{transform:scale(1.22) translateY(6%);filter:grayscale(1) brightness(.5);transition:transform 1.1s cubic-bezier(.2,.8,.2,1),filter 1.1s}
+html.sm-noview .l-spide-miles .sm-a-pop{scale:1.15;filter:grayscale(1) brightness(.5);transition:scale 1.1s cubic-bezier(.2,.8,.2,1),filter 1.1s}
+html.sm-noview .l-spide-miles .sm-a-tilt{rotate:-6deg;scale:.88;transition:rotate .8s cubic-bezier(.3,1.4,.5,1),scale .8s cubic-bezier(.3,1.4,.5,1)}
+html.sm-noview .l-spide-miles .sm-bd::after{--bd:0%;transition:--bd 1.1s cubic-bezier(.6,0,.2,1)}
+html.sm-noview .l-spide-miles .sm-a-type{transform:skewX(-18deg) scale(.88);transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+html.sm-noview .l-spide-miles .sm-a-badge{rotate:-22deg;scale:.3;transition:rotate .7s cubic-bezier(.3,1.6,.5,1),scale .7s cubic-bezier(.3,1.6,.5,1)}
+html.sm-noview .l-spide-miles .sm-a-word{scale:1.3;filter:blur(8px);transition:scale 1.2s cubic-bezier(.2,.8,.2,1),filter 1.2s}
+html.sm-noview .l-spide-miles .sm-a-num{scale:.5;rotate:-12deg;transition:scale .7s cubic-bezier(.3,1.6,.5,1),rotate .7s cubic-bezier(.3,1.6,.5,1)}
+html.sm-noview .l-spide-miles .sm-a-ink{display:inline-block;clip-path:inset(-30% 100% -30% 0);transition:clip-path 1s cubic-bezier(.6,0,.2,1)}
+html.sm-noview .l-spide-miles .sm-a-img.sm-on{transform:scale(1.02);filter:none}
+html.sm-noview .l-spide-miles .sm-a-pop.sm-on,html.sm-noview .l-spide-miles .sm-a-word.sm-on{scale:1;filter:none}
+html.sm-noview .l-spide-miles .sm-a-tilt.sm-on,html.sm-noview .l-spide-miles .sm-a-badge.sm-on,html.sm-noview .l-spide-miles .sm-a-num.sm-on{rotate:0deg;scale:1}
+html.sm-noview .l-spide-miles .sm-bd.sm-on::after{--bd:100%}
+html.sm-noview .l-spide-miles .sm-a-type.sm-on{transform:none}
+html.sm-noview .l-spide-miles .sm-a-ink.sm-on{clip-path:inset(-30% -10% -30% 0)}
+
+@media (prefers-reduced-motion:reduce){
+  .l-spide-miles [class*="sm-a-"],.l-spide-miles .sm-bd::after{animation:none!important;transition:none!important}
+}

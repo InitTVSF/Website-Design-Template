@@ -1,10 +1,10 @@
 /* =====================================================================
    SPIDE MILES — Spider-Verse comic fest page (port of Mk-D-01/Spide-Miles).
    Sections follow the reference boards in inspo/Spide-Miles/assets:
-     hero      banner-aarambh.jpg (desktop) / poster-quote.jpg (phone)
+       hero      two columns on one screen: figure + outlined wordmark, copy on a scrim, one crimson accent
      #leap     spiderverse-hero.jpg   "now playing" card + Leap of Faith cinema
      #about    collage-fit.jpg        slanted comic panels on a red sheet
-     #tracks   meet-spiders.jpg       spider stage, name sticker, name strip
+     #tracks   meet-spiders.jpg   spider stage, name sticker, name strip
      #schedule poster-spiderman.jpg   cream editorial poster
      #prizes   poster-arms-crossed.jpg giant word behind the figure
    Theme data: themes-spide-miles.js · CSS: styles-spide-miles.css (.l-spide-miles)
@@ -55,7 +55,7 @@
       <span><b>${esc(t.name[0])} <em>${esc(t.name[1])}</em></b><small>One night · one story · by ${esc(t.brand)}</small></span>
     </a>
     <div class="sm-links" id="links">
-      <a href="#about" class="on">The verse</a>
+      <a href="#about">The verse</a>
       <a href="#tracks">Spiders</a>
       <a href="#schedule">Timeline</a>
       <a href="#prizes">Bounty</a>
@@ -68,39 +68,28 @@
 </nav>
 
 <header class="sm-hero" id="hero">
-  <div class="sm-hero-bg" aria-hidden="true" style="background-image:url('${esc(im.hero)}')"></div>
   <div class="sm-hero-in g">
-    <ul class="sm-rail" aria-label="Jump to">
-      ${im.rail.map((r, i) => `<li><a href="${esc(r.href)}" class="${i === 0 ? 'on' : ''}"><img src="${esc(r.src)}" alt="" style="object-position:${esc(r.pos || '50% 50%')}" loading="lazy" decoding="async"><span>${esc(r.label)}</span></a></li>`).join('')}
-    </ul>
-
-    <div class="sm-stage-hero">
-      <h1 class="sm-word" aria-label="${esc(t.name.join(' '))}"><span class="sm-glitch sm-glitch-on" data-text="${esc(t.name[0])}">${esc(t.name[0])}</span></h1>
+    <div class="sm-hero-art" aria-hidden="true">
+      <p class="sm-word">${esc(t.name[0])}</p>
       <img class="sm-fig" src="${esc(im.hero)}" alt="" decoding="async" fetchpriority="high">
-      <p class="sm-para">${esc(t.tagline)}</p>
-      <div class="sm-bubble sm-bubble-a">"Can anyone wear the mask?"</div>
     </div>
-
-    <aside class="sm-hero-side">
-      <p class="sm-quote">${esc(c.quote[0])}<br>${esc(c.quote[1])}<br><span>${esc(c.quote[2])}</span></p>
-      <p class="sm-kick">${esc(t.brand)} presents</p>
-      <p class="sm-title">${esc(t.name.join(' '))}</p>
-      <p class="sm-action"><span>${esc(c.action[0])}</span> ${esc(c.action[1])} · ${esc(S.event.dates)}</p>
-      <p class="sm-status"><i aria-hidden="true"></i>${esc(c.status)}</p>
+    <div class="sm-hero-scrim" aria-hidden="true"></div>
+    <div class="sm-hero-copy">
+      <p class="sm-eyebrow"><span>${esc(t.brand)} presents</span><span class="sm-live"><i aria-hidden="true"></i>${esc(c.status)}</span></p>
+      <h1 class="sm-title">${esc(t.name.join(' '))}</h1>
+      <p class="sm-date">${esc(S.event.dates)} · ${esc(S.event.where)}</p>
+      <p class="sm-tagline">${esc(t.tagline)}</p>
+      <p class="sm-mask">${esc(c.mask)}</p>
       <div class="sm-count" role="timer" aria-label="Time until the event starts">
-        <div><b id="cd-d">00</b><small>Days</small></div><span>:</span>
-        <div><b id="cd-h">00</b><small>Hrs</small></div><span>:</span>
-        <div><b id="cd-m">00</b><small>Mins</small></div><span>:</span>
+        <div><b id="cd-d">00</b><small>Days</small></div>
+        <div><b id="cd-h">00</b><small>Hrs</small></div>
+        <div><b id="cd-m">00</b><small>Mins</small></div>
         <div><b id="cd-s">00</b><small>Secs</small></div>
       </div>
-      <div class="sm-ctas">
-        <a href="#register" class="sm-btn">Claim your ${esc(c.passTitle)}<small>${esc(S.event.price)} · instant ID</small></a>
-        <a href="#tracks" class="sm-btn sm-btn-ghost">Explore tracks ↓</a>
+      <div class="sm-hero-ctas">
+        <a href="#register" class="sm-hbtn">Claim your ${esc(c.passTitle)}</a>
+        <a href="#tracks" class="sm-hbtn sm-hbtn-ghost">Explore tracks</a>
       </div>
-    </aside>
-
-    <div class="sm-playbar" aria-hidden="true">
-      <span id="pb-left">00.00</span><i><b id="pb-head"></b></i><span>${esc(S.event.dates)}</span>
     </div>
   </div>
 </header>
@@ -377,25 +366,22 @@
     const onScroll = () => nav.classList.toggle('scrolled', scrollY > 40);
     on(window, 'scroll', onScroll, { passive: true }); onScroll();
     if ('IntersectionObserver' in window) {
-      const links = [...document.querySelectorAll('#links a[href^="#"]')], rail = [...document.querySelectorAll('.sm-rail a')];
+      const links = [...document.querySelectorAll('#links a[href^="#"]')];
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (!e.isIntersecting) return;
         const id = '#' + e.target.id;
         links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === id));
-        rail.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === id));
       }), { rootMargin: '-45% 0px -50% 0px' });
       ['about', 'tracks', 'schedule', 'prizes', 'faq'].forEach((id) => $(id) && io.observe($(id)));
       offs.push(() => io.disconnect());
     }
 
-    /* ---------- countdown + hero playbar ---------- */
-    const target = new Date(S.event.start).getTime(), span = 60 * 86400 * 1000; /* the playbar fills over the last 60 days */
+    /* ---------- countdown ---------- */
+    const target = new Date(S.event.start).getTime();
     const tick = () => {
       const ms = Math.max(0, target - Date.now()), s = Math.floor(ms / 1000);
       $('cd-d').textContent = pad(Math.floor(s / 86400)); $('cd-h').textContent = pad(Math.floor(s % 86400 / 3600));
       $('cd-m').textContent = pad(Math.floor(s % 3600 / 60)); $('cd-s').textContent = pad(s % 60);
-      $('pb-left').textContent = pad(Math.floor(s / 86400)) + '.' + pad(Math.floor(s % 86400 / 3600));
-      $('pb-head').style.setProperty('--p', String(Math.min(1, Math.max(0.02, 1 - ms / span))));
     };
     tick(); const clock = setInterval(tick, 1000);
 
@@ -626,7 +612,7 @@
     /* ---------- footer THWIP test ---------- */
     on($('thwip'), 'click', (e) => { const r = e.currentTarget.getBoundingClientRect(); decal(r.left + r.width / 2 - 50, r.top - 40, 'THWIP! 🕸️'); thwip(); haptic(15); });
 
-    try { console.log('%cWith great power comes great code. 🕷️', 'font:700 14px monospace;color:#FF0B47;background:#050608;padding:8px 12px;text-shadow:2px 2px #00F3FF'); } catch (e) {}
+    try { console.log('%cWith great power comes great code. 🕷️', 'font:700 14px monospace;color:#E11D48;background:#050608;padding:8px 12px;text-shadow:2px 2px #00F3FF'); } catch (e) {}
 
     return () => {
       offs.forEach((f) => f()); timers.forEach(clearTimeout); clearInterval(clock);

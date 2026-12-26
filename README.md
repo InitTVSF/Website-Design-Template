@@ -15,14 +15,14 @@ A static site (plain HTML, CSS and JS, with no build step). A floating bar at th
 
 ### Spide Miles (`?theme=spidey`)
 A port of the Aarambh 4.0 Spider-Verse fest page ([Mk-D-01/Spide-Miles](https://github.com/Mk-D-01/Spide-Miles)). Each section is built to match a reference board in `inspo/Spide-Miles/assets`:
-- **Hero** (`banner-aarambh.jpg`, phones: `poster-quote.jpg`): thumbnail rail that jumps to sections, giant red wordmark behind the figure, countdown, and a playhead line that fills as the event gets closer.
+- **Hero:** one screen, two columns: the figure with an outlined wordmark behind it (55%), and the copy, countdown and CTAs on a dark scrim (45%). It uses one crimson accent (`#E11D48`) for CTAs, the active-nav underline and the glow, and cyan only for the live dot.
 - **Now playing** (`spiderverse-hero.jpg`): opens the Leap of Faith cinema (HUD, progress bar, THWIIIP flash at the climax). Esc or *Enter festival* closes it.
 - **The verse** (`collage-fit.jpg`): slanted comic panels on a red sheet. The upside-down skyline is drawn in code.
 - **Meet the spiders** (`meet-spiders.jpg`): six personas paired with `SITE.tracks` by position, each with its own palette (Spider-Noir is greyscale). Arrow keys move between tabs. *Join this track* preselects the track in the form.
 - **Timeline** (`poster-spiderman.jpg`) and **Bounty** (`poster-arms-crossed.jpg`): editorial poster and giant-word layouts.
 - **Spider-Pass:** live preview with a QR code (qrcodejs from cdnjs, with a drawn stand-in offline), PNG download and print (html2canvas, loaded on first use). It posts the same JSON as the other designs, plus `persona`.
 - **Media:** put `leap-of-faith.mp4` and `theme.mp3` in `assets/spidey/`. Both are git-ignored (see `assets/spidey/README.md`). Without them the cinema shows the leap quote and the theme bar has no sound button.
-- **Edit:** personas, copy and image crops live in `themes-spide-miles.js`, markup and behaviour in `layouts/spide-miles.js`, and styles in `styles-spide-miles.css` (all under `.l-spide-miles`). Images in `assets/placeholder/spidey` are third-party art for internal review only.
+- **Edit:** personas, copy and image crops live in `themes-spide-miles.js`, markup and behaviour in `layouts/spide-miles.js`, and styles in `styles-spide-miles.css` (all under `.l-spide-miles`). Images in `assets/placeholder/spidey` are third-party art for internal review only. They were upscaled 4× with Real-ESRGAN (`realesrgan-x4plus-anime` for the animated art, `realesrgan-x4plus` for the renders) and capped at 2400 px. `hero-figure.jpg` is `poster-arms-crossed.jpg` with its baked-in dark-red lettering pushed to black.
 
 ### Paper Globe (`?theme=globe`)
 The site is one paper dot globe. A curved wheel beside it lists every page: About, Info, each track, Schedule, Prizes, FAQ, Other designs and Register. Turn the wheel (drag, mouse wheel, arrow keys or the top nav), or grab the globe and spin it by hand. The globe flies to the page's city, that country turns red and lifts off like a paper cut-out, a pin drops on the city, and the leaf on the right shows the page.

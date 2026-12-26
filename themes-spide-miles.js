@@ -37,18 +37,18 @@
     fonts: F('family=Bangers&family=Anton&family=Allura&family=Permanent+Marker&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;600;800;900'),
     tex: 'halftone',
     vars: {
-      bg: '#090A10', bg2: '#050608', fg: '#F8F9FA', muted: '#8E94A5', acc: '#FF0B47', accfg: '#FFFFFF', hi: '#00F3FF',
+      bg: '#07070A', bg2: '#050608', fg: '#F4F4F5', muted: '#A1A1AA', acc: '#E11D48', accfg: '#FFFFFF', hi: '#38BDF8',
       card: '#13141F', cardfg: '#F8F9FA', ink: '#050608', line: 'rgba(248,249,250,.12)', artbg: '#050608',
       display: "'Bangers','Impact',sans-serif", body: "'Outfit',system-ui,sans-serif", mono: "'JetBrains Mono',ui-monospace,monospace",
-      r: '6px', rb: '4px', bw: '3px', sh: '5px 5px 0 #FF0B47, 9px 9px 0 #00F3FF', shs: '3px 3px 0 #000', dcase: 'uppercase', dtrack: '.04em'
+      r: '6px', rb: '4px', bw: '3px', sh: '5px 5px 0 #E11D48, 9px 9px 0 #00F3FF', shs: '3px 3px 0 #000', dcase: 'uppercase', dtrack: '.04em'
     },
 
     brand: 'Codev',
     issue: 'VOL. IV // ISSUE #001',
 
     images: {
-      hero: P + 'poster-arms-crossed.jpg',
-      /* the four-frame rail on the hero: each frame jumps to a section (href) */
+      hero: P + 'hero-figure.jpg', /* poster-arms-crossed, upscaled, with the baked-in red lettering darkened */
+      /* section cards (the now-playing carousel uses these pictures) */
       rail: [
         { src: P + 'collage-fit.jpg', label: 'The verse', href: '#about', pos: '45% 28%' },
         { src: P + 'spiderverse-hero.jpg', label: 'Spiders', href: '#tracks', pos: '62% 40%' },
@@ -67,12 +67,9 @@
     },
 
     copy: {
-      status: 'Multiverse portal is now open',
+      status: 'Portal open',
+      mask: '“Can anyone wear the mask?”',
       sticker: "Codev's flagship tech festival",
-      quote: ['With great power', 'comes great', 'code.'],
-      kicker: "Codev's Spider-Man",
-      heroName: 'Miles Morales',
-      action: ['Action', 'from today'],
       leapQuote: ['"When will I know I\'m ready?"', "You won't.", "It's a leap of faith."],
       nowTitle: 'Leap of Faith',
       nowSub: 'Into the Aarambh-verse',

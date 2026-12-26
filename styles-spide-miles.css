@@ -254,9 +254,9 @@ html[data-theme=spidey] .tbar{bottom:calc(20px + env(safe-area-inset-bottom,0px)
 .l-spide-miles .sm-frame[data-side=l] .sm-hello{right:auto;left:6%;transform:rotate(-3deg)}
 .l-spide-miles .sm-fcopy{position:absolute;right:5%;bottom:9%;z-index:2;width:min(470px,50%);display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 .l-spide-miles .sm-frame[data-side=l] .sm-fcopy{right:auto;left:5%}
-.l-spide-miles .sm-alias{margin:0;font:800 clamp(24px,3.4vw,44px)/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:#fff;padding:6px 18px;border:3px solid #fff;background:rgba(0,0,0,.35);box-shadow:-6px 6px 0 var(--a),0 0 24px color-mix(in srgb,var(--glow) 45%,transparent)}
+.l-spide-miles .sm-alias{margin:0;max-width:100%;font:800 clamp(22px,2.9vw,38px)/1.05 var(--body);letter-spacing:.06em;text-wrap:balance;text-transform:uppercase;color:#fff;padding:6px 18px;border:3px solid #fff;background:rgba(0,0,0,.35);box-shadow:-6px 6px 0 var(--a),0 0 24px color-mix(in srgb,var(--glow) 45%,transparent)}
 .l-spide-miles .sm-fbox{background:var(--box);padding:16px 18px;font-size:13px;line-height:1.5;width:100%;transition:background .45s}
-.l-spide-miles .sm-fbox h3{margin:0 0 4px;font:800 16px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase}
+.l-spide-miles .sm-char{margin:-4px 0 0;font:600 13px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.85)}
 .l-spide-miles .sm-fbox p{margin:0 0 10px;color:rgba(255,255,255,.88)}
 .l-spide-miles .sm-fbox dl{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;margin:0}
 .l-spide-miles .sm-fbox dt{font:700 9px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65)}
@@ -480,26 +480,28 @@ html[data-theme=spidey] .tbar{bottom:calc(20px + env(safe-area-inset-bottom,0px)
 .l-spide-miles .sm-cinema[hidden]{display:none}
 .l-spide-miles .sm-cinema video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .l-spide-miles .sm-cin-lines{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75)),repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
-.l-spide-miles .sm-hud-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:calc(18px + env(safe-area-inset-top,0px)) 22px 18px;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent);font:700 12px/1 var(--mono);letter-spacing:.12em}
+.l-spide-miles .sm-hud-top{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:calc(18px + env(safe-area-inset-top,0px)) 22px 18px;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent);font:700 12px/1 var(--mono);letter-spacing:.12em}
 .l-spide-miles .sm-hud-top p{margin:0;display:flex;align-items:center;gap:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .l-spide-miles .sm-hud-top div{display:flex;gap:10px;flex:none}
 .l-spide-miles .sm-rec{width:10px;height:10px;border-radius:50%;background:var(--sm-red);animation:sm-pulse 1s infinite;flex:none}
 .l-spide-miles .sm-hud-btn{font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.6);padding:11px 14px;cursor:pointer;min-height:44px}
 .l-spide-miles .sm-hud-skip{background:var(--sm-red);border-color:var(--sm-red)}
-.l-spide-miles .sm-hud-bot{position:absolute;left:0;right:0;bottom:0;padding:18px 22px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
+.l-spide-miles .sm-hud-bot{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:18px 22px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
 .l-spide-miles .sm-marquee{margin:0 0 12px;overflow:hidden;white-space:nowrap;font:20px/1 var(--display);letter-spacing:.1em;color:var(--sm-yellow)}
 .l-spide-miles .sm-marquee span{display:inline-block;animation:sm-marq 22s linear infinite}
 @keyframes sm-marq{to{transform:translateX(-50%)}}
 .l-spide-miles .sm-prog{margin:0;height:4px;background:rgba(255,255,255,.2)}
 .l-spide-miles .sm-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sm-red),var(--sm-cyan))}
-.l-spide-miles .sm-cin-prompt{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:rgba(0,0,0,.6)}
+.l-spide-miles .sm-cin-prompt{position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center;padding:24px;background:rgba(0,0,0,.6)}
 .l-spide-miles .sm-cin-prompt[hidden]{display:none}
 .l-spide-miles .sm-lq{margin:0;font:clamp(18px,2.4vw,28px)/1.2 var(--display);letter-spacing:.06em;color:#B4B9C7}
 .l-spide-miles .sm-lq b{display:block;font:clamp(64px,12vw,150px)/.9 var(--display);color:#fff;text-shadow:5px 5px 0 var(--sm-red),10px 10px 0 var(--sm-cyan);margin:10px 0}
 .l-spide-miles .sm-lq span{display:block;color:var(--sm-yellow)}
 .l-spide-miles .sm-cin-note{margin:26px 0 0;font-size:14px;color:#B4B9C7}
+.l-spide-miles .sm-cin-note[hidden],.l-spide-miles .sm-cin-play[hidden]{display:none}
+.l-spide-miles .sm-cin-play{margin:30px auto 0;font-size:28px;padding:16px 34px}
 .l-spide-miles .sm-cin-note code{font-family:var(--mono);color:var(--sm-cyan)}
-.l-spide-miles .sm-flash{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#fff;color:#050608;opacity:0;pointer-events:none}
+.l-spide-miles .sm-flash{position:absolute;inset:0;z-index:3;display:grid;place-content:center;text-align:center;background:#fff;color:#050608;opacity:0;pointer-events:none}
 .l-spide-miles .sm-flash.on{animation:sm-flash .65s ease-out forwards}
 .l-spide-miles .sm-flash b{font:clamp(60px,12vw,160px)/.9 var(--display);letter-spacing:.04em}
 .l-spide-miles .sm-flash span{font:clamp(30px,5vw,64px)/1 var(--display);color:var(--sm-red);transform:rotate(-6deg);display:block;margin-top:10px}
@@ -517,3 +519,4 @@ html[data-theme=spidey] .tbar{bottom:calc(20px + env(safe-area-inset-bottom,0px)
 }
 html.lite .l-spide-miles .sm-now-bg{filter:brightness(.3)}
 html.lite .l-spide-miles .sm-shimmer{display:none}
+html.sm-locked .tbar{opacity:0;pointer-events:none;transition:opacity .3s}

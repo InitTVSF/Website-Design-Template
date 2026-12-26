@@ -160,9 +160,9 @@
         <div class="sm-fwin"><img class="sm-fimg" id="f-img" src="${esc(sp[0].img)}" alt="" style="object-position:${esc(sp[0].pos)};--z:${+sp[0].zoom || 1};--o:${esc(sp[0].origin || '50% 50%')}" loading="lazy" decoding="async"></div>
         <div class="sm-hello" id="f-hello"><p>Hello<small>my name is</small></p><b id="f-name">${esc(sp[0].hello)}</b></div>
         <div class="sm-fcopy">
-          <p class="sm-alias" id="f-alias">${esc(sp[0].alias)}</p>
+          <h3 class="sm-alias" id="f-track">${esc(tr[0].track)}</h3>
+          <p class="sm-char" id="f-alias">${esc(sp[0].alias)} · ${esc(sp[0].hello)}</p>
           <div class="sm-fbox">
-            <h3 id="f-track">${esc(tr[0].track)}</h3>
             <p id="f-power">${esc(tr[0].power)}</p>
             <dl>
               <div><dt>Bounty</dt><dd id="f-bounty">${esc(tr[0].bounty)}</dd></div>
@@ -176,7 +176,7 @@
       <div class="sm-strip" role="tablist" aria-label="Spiders" id="strip">
         ${tr.map((x, i) => { const s = sp[i % sp.length]; return `
         <button type="button" role="tab" id="tab-${i}" data-i="${i}" aria-selected="${i === 0}" aria-controls="fstage" tabindex="${i === 0 ? 0 : -1}" style="--img:url('${esc(s.img)}');--pos:${esc(s.pos)}">
-          <span>${esc(s.hello)}</span><small>${esc(x.track)}</small></button>`; }).join('')}
+          <span>${esc(x.track)}</span><small>${esc(s.hello)}</small></button>`; }).join('')}
       </div>
     </div>
   </div>
@@ -317,7 +317,8 @@
   </div>
   <div class="sm-cin-prompt" id="cin-msg" hidden>
     <p class="sm-lq">${esc(c.leapQuote[0])}<b>${esc(c.leapQuote[1])}</b><span>${esc(c.leapQuote[2])}</span></p>
-    <p class="sm-cin-note">The clip isn't here yet. Add <code>${esc(t.media.video.src)}</code> to play it.</p>
+    <button type="button" class="sm-btn sm-cin-play" id="cin-play" hidden>▶ Take the leap</button>
+    <p class="sm-cin-note" id="cin-missing" hidden>The clip isn't here yet. Add <code>${esc(t.media.video.src)}</code> to play it.</p>
   </div>
   <div class="sm-flash" id="cin-flash" aria-hidden="true"><b>${esc(t.name.join(' '))}</b><span>THWIIIIP!</span></div>
 </div>
@@ -441,23 +442,39 @@
         const r = innerWidth / 2; decal(r - 60, innerHeight / 2 - 40, 'THWIIIP!');
       }, device.reduce ? 0 : 650);
     };
-    const open = () => {
+    const playBtn = $('cin-play'), missing = $('cin-missing');
+    let broken = false;
+    const setMute = (m) => { vid.muted = m; mute.textContent = m ? '🔇' : '🔊'; mute.setAttribute('aria-pressed', String(m)); };
+    const prompt = (why) => { msg.hidden = false; playBtn.hidden = why !== 'blocked'; missing.hidden = why !== 'missing'; (why === 'blocked' ? playBtn : $('cin-skip')).focus({ preventScroll: true }); };
+    /* sound if the visitor allows it, else muted, else a play button */
+    const play = () => {
+      if (broken) return prompt('missing');
+      msg.hidden = true;
+      setMute(store.get('ev-sound') === '0');
+      vid.play().catch((err) => {
+        if (broken || (err && err.name !== 'NotAllowedError')) return;
+        setMute(true); vid.play().catch(() => { if (!broken) prompt('blocked'); });
+      });
+    };
+    /* show the cinema; start = false keeps it waiting (paused) until play() */
+    const open = (start = true) => {
       lastFocus = document.activeElement; cin.hidden = false; msg.hidden = true; prog.style.width = '0%';
       document.documentElement.classList.add('sm-locked');
       held = true; update();
       if (!vid.getAttribute('src') && vsrc) { vid.src = vsrc; vid.preload = 'auto'; }
-      vid.currentTime = 0; vid.muted = store.get('ev-sound') === '0'; mute.textContent = vid.muted ? '🔇' : '🔊'; mute.setAttribute('aria-pressed', String(vid.muted));
-      vid.play().catch(() => { vid.muted = true; vid.play().catch(() => { msg.hidden = false; }); });
+      try { vid.currentTime = 0; } catch (e) {}
       $('cin-skip').focus({ preventScroll: true });
+      if (start) play();
     };
-    on(vid, 'error', () => { msg.hidden = false; $('now-note').textContent = 'clip coming soon'; });
+    on(playBtn, 'click', () => { store.set('ev-sound', '1'); play(); });
+    on(vid, 'error', () => { broken = true; prompt('missing'); $('now-note').textContent = 'clip coming soon'; });
     on(vid, 'timeupdate', () => {
       if (!vid.duration) return;
       prog.style.width = (vid.currentTime / vid.duration * 100) + '%';
       if (vid.duration - vid.currentTime < 1.8 && !cin.hidden) close(); /* dive into the fest at the climax */
     });
     on(vid, 'ended', close);
-    on(mute, 'click', () => { vid.muted = !vid.muted; mute.textContent = vid.muted ? '🔇' : '🔊'; mute.setAttribute('aria-pressed', String(vid.muted)); });
+    on(mute, 'click', () => setMute(!vid.muted));
     on($('cin-skip'), 'click', close);
     on(cin, 'keydown', (e) => {
       if (e.key === 'Escape') { e.preventDefault(); close(); }
@@ -468,6 +485,18 @@
     });
     app.querySelectorAll('[data-leap]').forEach((b) => on(b, 'click', () => { nav.classList.remove('open'); open(); }));
     offs.push(() => { vid.pause(); vid.removeAttribute('src'); vid.load(); document.documentElement.classList.remove('sm-locked'); });
+
+    /* the Leap of Faith always comes first: every page load and every switch to this design.
+       app.js shows the entry screen right after mount(), so wait a tick, then start the clip
+       the moment the screen is dismissed (its click is the gesture that allows sound). */
+    open(false);
+    const rootCls = document.documentElement.classList;
+    later(() => {
+      if (!rootCls.contains('gated')) { play(); return; }
+      const mo = new MutationObserver(() => { if (!rootCls.contains('gated')) { mo.disconnect(); if (!cin.hidden) { play(); $('cin-skip').focus({ preventScroll: true }); } } });
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      offs.push(() => mo.disconnect());
+    }, 0);
 
     /* ---------- meet the spiders ---------- */
     const frame = $('frame'), tabs = [...document.querySelectorAll('#strip [role=tab]')];
@@ -482,7 +511,7 @@
       frame.classList.remove('sm-swap'); void frame.offsetWidth; frame.classList.add('sm-swap');
       const img = $('f-img'); img.src = s.img; img.style.objectPosition = s.pos;
       img.style.setProperty('--z', String(+s.zoom || 1)); img.style.setProperty('--o', s.origin || '50% 50%');
-      $('f-name').textContent = s.hello; $('f-alias').textContent = s.alias;
+      $('f-name').textContent = s.hello; $('f-alias').textContent = s.alias + ' · ' + s.hello;
       $('f-track').textContent = x.track; $('f-power').textContent = x.power;
       $('f-bounty').textContent = x.bounty; $('f-stack').textContent = x.stack; $('f-super').textContent = s.power;
       $('f-no').textContent = 'Track ' + pad(i + 1); $('f-team').textContent = x.team; $('f-earth').textContent = s.earth;

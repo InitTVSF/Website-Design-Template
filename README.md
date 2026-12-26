@@ -10,7 +10,19 @@ A static site (plain HTML, CSS and JS, with no build step). A floating bar at th
 | Type 2 · poster template | Character-led page: poster hero, command terminal, dossier, schedule as code, side quests | Doomsday, Ultron |
 | Type 2 · manga template | Manga-volume page: book spine, panel-grid hero, radar dossier, chapter contents, roster, collage, trading-card pass | Attack on Titan, Demon Slayer |
 | Type 2 · Sicko Workshop (`sicko-workshop`) | Workshop showcase in three eras (1997 beige → 2009 thermal → 2026 LED), with scroll-driven beat switches and a soundtrack | Sicko Mode |
+| Type 2 · Spide Miles (`spide-miles`) | Spider-Verse comic fest page: streaming-UI hero, Leap of Faith cinema, slanted comic collage, Meet the Spiders stage, poster timeline, Spider-Pass with QR code | Aarambh 4.0 |
 | Type 3 · Paper Globe (`globe`) | The whole site is a paper dot globe: a curved wheel of pages spins the globe to each page's city, and the leaf on the right shows the page | Paper Globe Hack |
+
+### Spide Miles (`?theme=spidey`)
+A port of the Aarambh 4.0 Spider-Verse fest page ([Mk-D-01/Spide-Miles](https://github.com/Mk-D-01/Spide-Miles)). Each section is built to match a reference board in `inspo/Spide-Miles/assets`:
+- **Hero** (`banner-aarambh.jpg`, phones: `poster-quote.jpg`): thumbnail rail that jumps to sections, giant red wordmark behind the figure, countdown, and a playhead line that fills as the event gets closer.
+- **Now playing** (`spiderverse-hero.jpg`): opens the Leap of Faith cinema (HUD, progress bar, THWIIIP flash at the climax). Esc or *Enter festival* closes it.
+- **The verse** (`collage-fit.jpg`): slanted comic panels on a red sheet. The upside-down skyline is drawn in code.
+- **Meet the spiders** (`meet-spiders.jpg`): six personas paired with `SITE.tracks` by position, each with its own palette (Spider-Noir is greyscale). Arrow keys move between tabs. *Join this track* preselects the track in the form.
+- **Timeline** (`poster-spiderman.jpg`) and **Bounty** (`poster-arms-crossed.jpg`): editorial poster and giant-word layouts.
+- **Spider-Pass:** live preview with a QR code (qrcodejs from cdnjs, with a drawn stand-in offline), PNG download and print (html2canvas, loaded on first use). It posts the same JSON as the other designs, plus `persona`.
+- **Media:** put `leap-of-faith.mp4` and `theme.mp3` in `assets/spidey/`. Both are git-ignored (see `assets/spidey/README.md`). Without them the cinema shows the leap quote and the theme bar has no sound button.
+- **Edit:** personas, copy and image crops live in `themes-spide-miles.js`, markup and behaviour in `layouts/spide-miles.js`, and styles in `styles-spide-miles.css` (all under `.l-spide-miles`). Images in `assets/placeholder/spidey` are third-party art for internal review only.
 
 ### Paper Globe (`?theme=globe`)
 The site is one paper dot globe. A curved wheel beside it lists every page: About, Info, each track, Schedule, Prizes, FAQ, Other designs and Register. Turn the wheel (drag, mouse wheel, arrow keys or the top nav), or grab the globe and spin it by hand. The globe flies to the page's city, that country turns red and lifts off like a paper cut-out, a pin drops on the city, and the leaf on the right shows the page.
@@ -92,7 +104,7 @@ vercel --prod   # production
 - Use the bar at the bottom: ‹ › steps through every design. The chip shows its type.
 - On a keyboard, `[` and `]` cycle through the themes.
 - Link straight to a theme with `?theme=` plus its id, for example `?theme=escape`.
-  Ids: `hyakki treasure escape hanami onictf paper render archive robo prompt cipher doom ultron aot kny sicko`
+  Ids: `hyakki treasure escape hanami onictf paper render archive robo prompt cipher doom ultron aot kny sicko spidey globe`
 - Add `?bar=0` to a link to hide the bar, which is useful when sharing a single design.
 
 ## Going live with one theme

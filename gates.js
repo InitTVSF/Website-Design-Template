@@ -51,5 +51,8 @@ window.GATES = {
   sicko:  { kicker: 'C:\\> RUN SICKO.EXE · 1997 → 2026', title: 'SICKO MODE', sub: 'Two days, three eras, one showcase. Turn your sound up.', enter: 'Press play', mute: 'Enter on mute', glyph: '⏻', style: 'mosh', scramble: true },
 
   /* ---------- Paper Globe (spin-to-navigate globe) ---------- */
-  globe:  { kicker: 'One paper world · Every stop is part of the event', sub: 'Spin the wheel to travel between the pages.', enter: 'Spin the globe', glyph: '◍', style: 'iris' }
+  globe:  { kicker: 'One paper world · Every stop is part of the event', sub: 'Spin the wheel to travel between the pages.', enter: 'Spin the globe', glyph: '◍', style: 'iris' },
+
+  /* ---------- Vision × Wanda (reality warp) ---------- */
+  vision: { kicker: '48-hour hackathon · Season 01', title: 'VISION × WANDA', sub: 'Two forces, one weekend. Reality is about to bend.', enter: 'Enter the hex', glyph: '✦', style: 'iris', scramble: true }
 };

@@ -10,7 +10,18 @@ A static site (plain HTML, CSS and JS, with no build step). A floating bar at th
 | Type 2 · poster template | Character-led page: poster hero, command terminal, dossier, schedule as code, side quests | Doomsday, Ultron |
 | Type 2 · manga template | Manga-volume page: book spine, panel-grid hero, radar dossier, chapter contents, roster, collage, trading-card pass | Attack on Titan, Demon Slayer |
 | Type 2 · Sicko Workshop (`sicko-workshop`) | Workshop showcase in three eras (1997 beige → 2009 thermal → 2026 LED), with scroll-driven beat switches and a soundtrack | Sicko Mode |
+| Type 2 · Vision × Wanda (`vision`) | 48-hour hackathon page: images draw in as ink sketches, scroll motion that replays in both directions, and a reality warp that keeps switching the page's fonts | Vision × Wanda Hack |
 | Type 3 · Paper Globe (`globe`) | The whole site is a paper dot globe: a curved wheel of pages spins the globe to each page's city, and the leaf on the right shows the page | Paper Globe Hack |
+
+### Vision × Wanda (`?theme=vision`)
+A 48-hour hackathon page built around Vision (logic) and Wanda (chaos magic), ported from the `inspo/vision` prototype (#17). Sections: hero, ticker, About the Hack, The Tracks, How it works.
+- **Images draw in:** a glowing scan line reveals each image as a black-and-white ink sketch, which then colours in. Images also breathe, move with parallax, and the hero tilts toward the mouse.
+- **Text and borders:** headings rise letter by letter, paragraphs word by word, labels decode from scrambled characters, and stat numbers count up. Outlines draw themselves around facts, cards and images.
+- **Both scroll directions:** elements reset once off screen and replay from whichever side you scroll from. Scrolling up brings them in from above, and images draw bottom-to-top. The ticker follows your scroll speed and runs backwards when you scroll up.
+- **Reality warp:** hovering a heading flickers its letters through other fonts. Every 4–10 s (random), or when you click empty space or press R, a red rift switches the page into one of five alternate realities (Unbounded, Orbitron, Rubik Glitch, Monoton, Bungee …), then restores Earth-616. Headline sizes are refitted per font so the layout holds. It waits while you scroll and pauses in background tabs.
+- **How it fits:** the page renders inside a shadow root, so its CSS (`styles-vision.css`) and the shared styles never touch. The core's generic scroll reveals leave it alone. The entry screen text is in `gates.js`, and the page's own intro waits until the entry screen lifts. Switching designs tears down every listener, timer and loop it started.
+- **Edit:** copy and markup in `layouts/vision.js`, styles in `styles-vision.css`, fonts and chrome colours in `themes-vision.js`. Event details on this page are placeholder copy, not yet read from `content.js`, and it has no registration form.
+- **Art:** `assets/placeholder/vision` is third-party Marvel fan art for internal review only. `scarlet-orbit.jpg` was upscaled 2× with Real-ESRGAN (`realesrgan-x4plus-anime`). Replace the art before a public deploy.
 
 ### Paper Globe (`?theme=globe`)
 The site is one paper dot globe. A curved wheel beside it lists every page: About, Info, each track, Schedule, Prizes, FAQ, Other designs and Register. Turn the wheel (drag, mouse wheel, arrow keys or the top nav), or grab the globe and spin it by hand. The globe flies to the page's city, that country turns red and lifts off like a paper cut-out, a pin drops on the city, and the leaf on the right shows the page.

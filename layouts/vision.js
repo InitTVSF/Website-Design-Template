@@ -1,0 +1,361 @@
+/* =====================================================================
+   VISION × WANDA — a 48-hour hackathon page built around Vision (logic)
+   and Wanda (chaos magic). Listed under Type 2. Open with ?theme=vision.
+   Ported from the inspo/vision prototype; issue #17.
+
+   The page is self-contained, so it renders inside a shadow root:
+   its CSS (styles-vision.css) and class names cannot clash with the
+   shared styles or the other designs, and the core's generic scroll
+   reveals (app.js motion()) leave it alone.
+
+   Motion (all off with reduced motion):
+   - images draw in as an ink sketch behind a scan line, then colour in
+   - letter / word / decode text reveals, self-drawing borders, count-ups
+   - reveals replay in both scroll directions (from above when scrolling up)
+   - scroll-linked ticker, lean, parallax, progress bar; sparks, cursor
+   - reality warp: hovering a heading glitches its letters through other
+     fonts; every 4–10 s (or on click / R) the page shifts into another
+     reality's fonts, then restores Earth-616
+
+   Everything it starts (listeners, timers, loops, observers, the
+   document-level CSS) is torn down by the cleanup mount() returns.
+   ===================================================================== */
+(function () {
+  const KEY = 'vision';
+  const IMG = 'assets/placeholder/vision/';
+
+  /* rules that only work in the document, not in a shadow root */
+  const GLOBAL_CSS = `@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+html.vt-warp::view-transition-old(root),html.vt-warp::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-warp::view-transition-new(root){animation:vwRiftIn 1.05s cubic-bezier(.7,0,.2,1) both}
+html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
+@keyframes vwRiftIn{0%{clip-path:circle(0 at var(--wx,50%) var(--wy,50%));filter:hue-rotate(-70deg) saturate(2.2) contrast(1.3)}70%{filter:hue-rotate(-20deg) saturate(1.4)}100%{clip-path:circle(160vmax at var(--wx,50%) var(--wy,50%));filter:none}}
+@keyframes vwRiftOut{to{filter:blur(5px) hue-rotate(50deg) brightness(.7);transform:scale(1.05)}}`;
+
+  const markup = () => `<div class="grain"></div><div class="curtain" aria-hidden="true"><i></i><i></i><div><b>✦</b>BOOTING REALITY · 48:00:00</div></div>
+<div class="progress" aria-hidden="true"></div><canvas id="sparks" aria-hidden="true"></canvas>
+<div class="cursor" aria-hidden="true"></div><div class="cursor-dot" aria-hidden="true"></div>
+<header class="wrap topbar"><a class="brand" href="#home"><span class="sigil">✦</span> VISION × WANDA / HACK 01</a><nav class="nav" id="nav"><a class="active" href="#home">01 — Home</a><a href="#story">About</a><a href="#collection">Tracks</a><a href="#duo">How it works</a></nav><button class="menu" id="menu" aria-label="Toggle navigation">MENU +</button></header>
+<main>
+<section class="wrap hero" id="home"><div class="hero-copy"><div class="eyebrow">48-hour hackathon / Season 01</div><h1><span class="outline">VISION</span><span>× WANDA</span><span class="outline">REALITY</span></h1><p>Two forces, one weekend. Bring Vision’s logic and Wanda’s chaos, team up, and build something that rewrites reality in 48 hours.</p><div class="actions"><a class="btn" href="#duo">Register your team ↗</a><a class="text-link" href="#collection">Explore the tracks</a></div><div class="scroll-note">SCROLL TO ENTER THE HEX &nbsp; ↓</div></div><div class="hero-art"><img src="${IMG}scarlet-portrait.jpg" alt="Scarlet Witch surrounded by crimson and violet energy"><div class="orbit"></div><div class="float-label"><b>HEX / 48H</b>TEAMS: 2–4 MEMBERS<br>REGISTRATION: OPEN</div></div></section>
+<div class="ticker" aria-hidden="true"><div class="ticker-track"><span>48 hours <em>✦</em> 4 tracks <em>✦</em> Build <em>✦</em> Break <em>✦</em> Rewrite reality <em>✦</em> Mentors all night <em>✦</em> Demo day <em>✦</em></span><span>48 hours <em>✦</em> 4 tracks <em>✦</em> Build <em>✦</em> Break <em>✦</em> Rewrite reality <em>✦</em> Mentors all night <em>✦</em> Demo day <em>✦</em></span></div></div>
+<section class="split" id="story"><div class="wrap split-inner"><div class="split-visual"><img src="${IMG}scarlet-orbit.jpg" alt="Scarlet Witch casting cosmic magic"></div><div class="split-copy"><div class="eyebrow">Chapter 01 / The anomaly</div><h2>About the <span>Hack.</span></h2><p>Vision is built from logic; Wanda bends the rules of existence. This hackathon asks you to be both: engineer it properly, then imagine it wildly. First-timers and veterans are welcome. Form a team, pick a track and ship a working prototype before the clock runs out.</p><div class="facts"><div class="fact"><b>48</b><small>Hours of non-stop building</small></div><div class="fact"><b>04</b><small>Tracks to choose from</small></div><div class="fact"><b>2–4</b><small>Members per team</small></div><div class="fact"><b>01</b><small>Demo to change minds</small></div></div></div></div></section>
+<section class="collection" id="collection"><div class="wrap"><div class="section-head"><div><div class="micro">Choose your power / 04 tracks</div><h2>The <span>Tracks</span></h2></div><p>Every track is a power. Pick one, or combine two and break the rules on purpose.</p></div><div class="cards"><a class="card" href="#duo"><img src="${IMG}vision-quest.jpg" alt="Vision in a futuristic portrait"><div class="card-meta"><b>Mind Stone</b><span>AI · ML ↗</span></div></a><a class="card" href="#duo"><img src="${IMG}scarlet-tarot.jpg" alt="Scarlet Witch in a tarot-inspired illustration"><div class="card-meta"><b>Chaos Magic</b><span>GAMES · XR ↗</span></div></a><a class="card" href="#duo"><img src="${IMG}vision-awakening.jpg" alt="Vision surrounded by radiant energy"><div class="card-meta"><b>Synthezoid</b><span>HARDWARE · IOT ↗</span></div></a><a class="card" href="#duo"><img src="${IMG}vision-and-wanda.jpg" alt="Vision and Wanda together in a vintage painted portrait"><div class="card-meta"><b>Westview</b><span>SOCIAL IMPACT ↗</span></div></a></div></div></section>
+<section class="duo" id="duo"><div class="wrap duo-grid"><div class="duo-image"><img src="${IMG}editorial-duo.jpg" alt="Illustrated close-up of Wanda and Vision"></div><div class="duo-copy"><div class="micro">Chapter 02 / How it works</div><h2>Ship the<br><span>impossible</span><br>together.</h2><p>Register as a team of two to four. Pick a track when the hack opens, build for 48 hours with mentors on call through the night, then demo a working prototype to the judges.</p><ol class="steps"><li><b>01</b>Register your team</li><li><b>02</b>Pick a track at kickoff</li><li><b>03</b>Build for 48 hours</li><li><b>04</b>Demo to the judges</li></ol><a class="btn" href="#home">Register your team ↗</a></div></div></section>
+</main><footer class="wrap footer"><span>© 2027 / VISION × WANDA HACK</span><span>AN UNOFFICIAL FAN-MADE CONCEPT</span><strong>MADE OF MIND & MAGIC ✦</strong></footer>`;
+
+  function render() {
+    return '<div id="vw-host" class="vw-host"></div>';
+  }
+
+  function mount(t, S, h) {
+    const hostEl = document.getElementById('vw-host');
+    if (!hostEl) return () => {};
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sr = hostEl.attachShadow({ mode: 'open' });
+    /* hide until the stylesheet is in, so the page never flashes unstyled */
+    hostEl.style.visibility = 'hidden';
+    sr.innerHTML = `<link rel="stylesheet" href="styles-vision.css"><div class="vw${reduce ? '' : ' anim'}">${markup()}</div>`;
+    const css = sr.querySelector('link');
+    css.onload = css.onerror = () => { hostEl.style.visibility = ''; };
+
+    const html = document.documentElement;
+    const gstyle = document.createElement('style');
+    gstyle.id = 'vw-global'; gstyle.textContent = GLOBAL_CSS;
+    document.head.appendChild(gstyle);
+
+    /* ---- lifecycle: everything below registers through these so cleanup can undo it ---- */
+    const ac = new AbortController(), sig = ac.signal;
+    let alive = true;
+    const tms = new Set(), ivs = new Set(), obs = [], muts = [];
+    const addEventListener = (type, fn, o) => window.addEventListener(type, fn, Object.assign({}, typeof o === 'object' ? o : {}, { signal: sig }));
+    const setTimeout = (fn, ms) => { const id = window.setTimeout(() => { tms.delete(id); if (alive) fn(); }, ms); tms.add(id); return id; };
+    const clearTimeout = (id) => { tms.delete(id); window.clearTimeout(id); };
+    const setInterval = (fn, ms) => { const id = window.setInterval(() => { if (alive) fn(); }, ms); ivs.add(id); return id; };
+    const clearInterval = (id) => { ivs.delete(id); window.clearInterval(id); };
+    const requestAnimationFrame = (fn) => (alive ? window.requestAnimationFrame(fn) : 0);
+    class IntersectionObserver extends window.IntersectionObserver { constructor(cb, o) { super(cb, o); obs.push(this); } }
+
+    const root = sr.querySelector('.vw');
+    const $ = (s, c = sr) => c.querySelector(s), $$ = (s, c = sr) => [...c.querySelectorAll(s)];
+    const fine = matchMedia('(pointer:fine)').matches;
+    const mk = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+
+    /* ---- nav menu (phones) ---- */
+    (() => {
+      const menu=sr.getElementById('menu'),nav=sr.getElementById('nav');menu.addEventListener('click',()=>{nav.classList.toggle('open');menu.textContent=nav.classList.contains('open')?'CLOSE −':'MENU +'});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.textContent='MENU +'}));
+    })();
+
+    /* ---- in-page links: ids live in the shadow root, where the browser's #hash jump can't see them ---- */
+    sr.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]'); if (!a) return;
+      const el = sr.getElementById(a.getAttribute('href').slice(1)); if (!el) return;
+      e.preventDefault(); el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    });
+
+    if (!reduce) {
+      /* ---- page motion ---- */
+      try {
+        const fine=matchMedia('(pointer:fine)').matches;
+        const mk=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e};
+
+        /* ---- text splitting (uses <i> so existing "h1 span" / "h2 span" rules don't match) ---- */
+        function splitChars(el){let n=0;(function walk(node){[...node.childNodes].forEach(ch=>{
+          if(ch.nodeType===3){const frag=document.createDocumentFragment();
+            ch.textContent.split(/(\s+)/).forEach(part=>{if(!part)return;
+              if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(part));return}
+              const w=mk('i','w');[...part].forEach(c=>{const s=mk('i','c');s.textContent=c;s.style.setProperty('--i',n++);w.appendChild(s)});frag.appendChild(w)});
+            ch.replaceWith(frag)}
+          else if(ch.nodeType===1&&ch.tagName!=='BR')walk(ch)})})(el);el.classList.add('split-h')}
+        function splitWords(el){let n=0;el.innerHTML=el.textContent.split(/(\s+)/).map(p=>/^\s+$/.test(p)||!p?p:`<i class="wd" style="--i:${n++}">${p}</i>`).join('');el.classList.add('split-p')}
+
+        const h1=$('.hero h1');splitChars(h1);h1.style.setProperty('--base','.15s');
+        $$('h2').forEach(splitChars);
+        $$('.hero-copy p,.split-copy p,.section-head p,.duo-copy p').forEach(p=>{splitWords(p);p.style.setProperty('--base',p.closest('.hero')?'.55s':'.2s')});
+
+        /* ---- reveal targets ---- */
+        const R=(el,d=0)=>{el.dataset.r='';el.style.setProperty('--d',d+'s')};
+        $$('.eyebrow,.micro').forEach(e=>{R(e);e.dataset.scr=''});
+        R($('.actions'),.8);R($('.scroll-note'),1.1);R($('.duo-copy .btn'),.5);
+        $$('.steps li').forEach((li,i)=>R(li,.3+i*.1));
+        $$('.fact').forEach((f,i)=>{R(f,.25+i*.12);const b=$('b',f);b.dataset.scr='.3';if(/^\d+$/.test(b.textContent))b.dataset.count=''});
+        $$('.footer>*').forEach((f,i)=>R(f,i*.12));
+        $$('.nav a').forEach((a,i)=>a.style.setProperty('--i',i+2));$('.menu').style.setProperty('--i',2);
+        $$('.card').forEach((c,i)=>{c.style.setProperty('--d',(i*.13)+'s');$('.card-meta span',c).dataset.scr='.9'});
+        $('.float-label b').dataset.scr='1.4';
+
+        /* ---- drawing frames, scan lines, image clips ---- */
+        const NS='http://www.w3.org/2000/svg';
+        function frame(el){const s=document.createElementNS(NS,'svg');s.setAttribute('class','frame');s.setAttribute('aria-hidden','true');
+          const r=document.createElementNS(NS,'rect');r.setAttribute('width','100%');r.setAttribute('height','100%');r.setAttribute('pathLength','1');s.appendChild(r);el.prepend(s)}
+        $$('.hero-art,.split-visual,.card,.duo-image').forEach(c=>{
+          const img=$('img',c);img.classList.add('draw');
+          if(c.matches('.split-visual,.duo-image')){const w=mk('div','imgclip');img.replaceWith(w);w.appendChild(img);img.dataset.par=''}
+          c.appendChild(mk('i','scan'));
+          if(!c.matches('.hero-art'))frame(c)});
+        $$('.fact').forEach(frame);
+
+        const track=$('.ticker-track');track.innerHTML+=track.innerHTML;
+
+        /* ---- scramble / decode ---- */
+        const GL='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>*';
+        // the real text is kept in data-orig so replays (and interrupted runs) never lose it
+        const orig=el=>el.dataset.orig??(el.dataset.orig=el.textContent);
+        function scramble(el,dur=900){const fin=orig(el),tok=el._tok=(el._tok||0)+1,st=performance.now();
+          (function f(t){if(el._tok!==tok)return;const k=Math.min(1,(t-st)/dur);let s='';
+            for(let i=0;i<fin.length;i++){const ch=fin[i];s+=(/\s/.test(ch)||i<k*fin.length)?ch:GL[Math.random()*GL.length|0]}
+            el.textContent=s;if(k<1)requestAnimationFrame(f)})(st)}
+        function countUp(el,dur=1200){const fin=orig(el),n=parseInt(fin,10),tok=el._tok=(el._tok||0)+1,st=performance.now();
+          (function f(t){if(el._tok!==tok)return;const k=Math.min(1,(t-st)/dur),e=1-Math.pow(1-k,3);
+            el.textContent=String(Math.round(n*e)).padStart(fin.length,'0');if(k<1)requestAnimationFrame(f)})(st)}
+        function restore(el){if(el.dataset.orig!=null){el._tok=(el._tok||0)+1;el.textContent=el.dataset.orig}}
+
+        /* ---- observer ---- */
+        const delayOf=el=>parseFloat(getComputedStyle(el).getPropertyValue('--d'))||0;
+        // replays in both directions: an element resets once it is fully off screen, and comes back in from
+        // whichever side you are scrolling from (--dir 1 = from below, -1 = from above)
+        let sdir=1,lastSY=scrollY;
+        addEventListener('scroll',()=>{const y=scrollY;if(y!==lastSY){sdir=y<lastSY?-1:1;lastSY=y}},{passive:true});
+        const timers=new WeakMap(),scrOf=el=>[el,...$$('[data-scr]',el)].filter(x=>x.dataset.scr!==undefined);
+        const io=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(!e.isIntersecting||el.classList.contains('in'))return;
+          const up=sdir<0;el.style.setProperty('--dir',up?-1:1);el.classList.toggle('from-top',up);el.classList.add('in');
+          const d=delayOf(el),ts=[];
+          scrOf(el).forEach(x=>{restore(x);ts.push(setTimeout(()=>(x.dataset.count!==undefined?countUp:scramble)(x),(d+(parseFloat(x.dataset.scr)||0))*1000))});
+          if(el.matches('[data-r],.card'))ts.push(setTimeout(()=>el.classList.add('done'),(d+1.3)*1000));
+          timers.set(el,ts)}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+        const out=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting||!el.classList.contains('in'))return;
+          (timers.get(el)||[]).forEach(clearTimeout);scrOf(el).forEach(restore);el.classList.remove('in','done','from-top')}),{threshold:0});
+
+        function start(){root.classList.add('ready');
+          $$('.split-h,.split-p,[data-r],.hero-art,.split-visual,.card,.duo-image,.section-head').forEach(el=>{io.observe(el);out.observe(el)})}
+        /* the site's entry screen ("press to enter") plays first when it is on: hold the intro until it
+           lifts. Without it, the page's own curtain opens and the intro follows. */
+        window.setTimeout(()=>{
+          if(html.classList.contains('gated')){$('.curtain')?.remove();
+            const mo=new MutationObserver(()=>{if(!html.classList.contains('gated')){mo.disconnect();setTimeout(start,350)}});
+            mo.observe(html,{attributes:true,attributeFilter:['class']});muts.push(mo)}
+          else{root.classList.add('curtain-on');setTimeout(start,1050);setTimeout(()=>$('.curtain')?.remove(),2200)}},0);
+
+        /* ---- active nav ---- */
+        const links=$$('.nav a');
+        const navIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+        $$('main section[id]').forEach(s=>navIO.observe(s));
+
+        /* ---- scroll: progress + parallax ---- */
+        const bar=$('.progress'),hero=$('.hero'),split=$('.split'),pars=$$('[data-par]');let ticking=false;
+        function onScroll(){ticking=false;const y=scrollY,H=innerHeight,max=document.documentElement.scrollHeight-H;
+          bar.style.transform=`scaleX(${max>0?y/max:0})`;
+          if(y<H*1.5)hero.style.setProperty('--sy',y.toFixed(1));
+          const sr=split.getBoundingClientRect();if(sr.bottom>0&&sr.top<H)split.style.setProperty('--p',((sr.top+sr.height/2-H/2)/H).toFixed(3));
+          pars.forEach(img=>{const r=img.parentNode.getBoundingClientRect();if(r.bottom<0||r.top>H)return;
+            const p=Math.max(-1,Math.min(1,(r.top+r.height/2-H/2)/H));img.style.translate=`0 ${(p*-45).toFixed(1)}px`})}
+        addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+        addEventListener('resize',onScroll);onScroll();
+
+        /* ---- scroll velocity: ticker follows your scroll speed and direction, blocks lean with it ---- */
+        const tr=$('.ticker-track'),leaners=$$('.cards,.facts,.steps');
+        let half=tr.scrollWidth/2,pos=0,vel=0,sv=0,prevY=scrollY,lastT=performance.now(),skew=0;
+        addEventListener('resize',()=>half=tr.scrollWidth/2);document.fonts.ready.then(()=>half=tr.scrollWidth/2);
+        (function loop(t){const dt=Math.min(50,t-lastT);lastT=t;
+          const y=scrollY;vel=y-prevY;prevY=y;sv+=(vel-sv)*.12;
+          pos=(pos+.085*dt+sv*.9)%half;if(pos<0)pos+=half;
+          tr.style.transform=`translateX(${-pos.toFixed(1)}px)`;
+          const k=Math.max(-4,Math.min(4,sv*.12));
+          if(Math.abs(k-skew)>.01){skew=k;leaners.forEach(l=>l.style.transform=Math.abs(k)<.02?'':`skewY(${k.toFixed(2)}deg)`)}
+          requestAnimationFrame(loop)})(lastT);
+
+        /* ---- button ripple ---- */
+        $$('.btn').forEach(b=>b.addEventListener('pointerdown',e=>{const r=b.getBoundingClientRect(),s=mk('span','ripple');
+          s.style.left=(e.clientX-r.left)+'px';s.style.top=(e.clientY-r.top)+'px';b.appendChild(s);setTimeout(()=>s.remove(),750)}));
+
+        /* ---- pointer: hero tilt, cursor, magnetic buttons ---- */
+        const mouse={x:innerWidth/2,y:innerHeight/2,in:false};
+        addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.in=true},{passive:true});
+        if(fine){
+          const art=$('.hero-art'),aImg=$('img',art),orb=$('.orbit',art),cur=$('.cursor'),dot=$('.cursor-dot');
+          let tx=0,ty=0,cx=mouse.x,cy=mouse.y;
+          document.addEventListener('pointerleave',()=>{cur.classList.remove('on');dot.classList.remove('on')},{signal:sig});
+          addEventListener('pointermove',()=>{cur.classList.add('on');dot.classList.add('on')},{passive:true,once:false});
+          $$('a,button,.card').forEach(el=>{el.addEventListener('pointerenter',()=>cur.classList.add('hot'));el.addEventListener('pointerleave',()=>cur.classList.remove('hot'))});
+          (function loop(){
+            const hr=hero.getBoundingClientRect(),onHero=mouse.y>hr.top&&mouse.y<hr.bottom;
+            const gx=onHero?(mouse.x/innerWidth-.5)*2:0,gy=onHero?((mouse.y-hr.top)/hr.height-.5)*2:0;
+            tx+=(gx-tx)*.06;ty+=(gy-ty)*.06;
+            if(hr.bottom>0){art.style.transform=`perspective(1100px) rotateY(${tx*6}deg) rotateX(${-ty*5}deg)`;
+              aImg.style.translate=`${tx*-16}px ${ty*-10}px`;orb.style.translate=`${tx*34}px ${ty*22}px`}
+            cx+=(mouse.x-cx)*.18;cy+=(mouse.y-cy)*.18;
+            cur.style.transform=`translate(${cx}px,${cy}px)`;dot.style.transform=`translate(${mouse.x}px,${mouse.y}px)`;
+            requestAnimationFrame(loop)})();
+          $$('.btn').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();
+              b.style.translate=`${(e.clientX-r.left-r.width/2)*.3}px ${(e.clientY-r.top-r.height/2)*.4}px`});
+            b.addEventListener('pointerleave',()=>b.style.translate='')});
+          /* 3D tilt on track cards */
+          $$('.card').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+              c.style.transform=`perspective(800px) rotateX(${(-y*10).toFixed(2)}deg) rotateY(${(x*12).toFixed(2)}deg) translateY(-8px)`});
+            c.addEventListener('pointerleave',()=>c.style.transform='')});
+        }
+
+        /* ---- spark field (runs only while hero or footer is on screen) ---- */
+        const cv=$('#sparks'),g=cv.getContext('2d');let W,H,running=false;const P=[];
+        function size(){const dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}
+        size();addEventListener('resize',size);
+        const COLS=['229,29,77','244,91,131','255,214,226','168,120,255'];
+        for(let i=0;i<(W<700?40:80);i++)P.push({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*1.8,vx:(Math.random()-.5)*.25,vy:-.12-Math.random()*.5,ph:Math.random()*6.3,star:Math.random()<.14,c:COLS[Math.random()*COLS.length|0]});
+        function sparkle(x,y,s){g.beginPath();g.moveTo(x,y-s);g.quadraticCurveTo(x,y,x+s,y);g.quadraticCurveTo(x,y,x,y+s);g.quadraticCurveTo(x,y,x-s,y);g.quadraticCurveTo(x,y,x,y-s);g.fill()}
+        function draw(t){if(!running)return;g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+          for(const p of P){const dx=p.x-mouse.x,dy=p.y-mouse.y,d2=dx*dx+dy*dy;
+            if(mouse.in&&d2<16000){const f=(1-d2/16000)*1.6,d=Math.sqrt(d2)||1;p.x+=dx/d*f;p.y+=dy/d*f}
+            p.x+=p.vx;p.y+=p.vy;if(p.y<-10){p.y=H+10;p.x=Math.random()*W}if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+            const a=.25+.75*Math.abs(Math.sin(t*.0015+p.ph));
+            if(p.star){g.fillStyle=`rgba(${p.c},${a})`;sparkle(p.x,p.y,p.r*4)}
+            else{g.fillStyle=`rgba(${p.c},${a*.15})`;g.beginPath();g.arc(p.x,p.y,p.r*4,0,7);g.fill();
+              g.fillStyle=`rgba(${p.c},${a})`;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}}
+          g.globalCompositeOperation='source-over';requestAnimationFrame(draw)}
+        const vis=new Set();
+        const sIO=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));
+          const want=vis.size>0&&!document.hidden;if(want&&!running){running=true;requestAnimationFrame(draw)}else if(!want){running=false;g.clearRect(0,0,W,H)}});
+        [hero,$('.footer')].forEach(el=>sIO.observe(el));
+        document.addEventListener('visibilitychange',()=>{if(document.hidden)running=false;else if(vis.size&&!running){running=true;requestAnimationFrame(draw)}},{signal:sig});
+      } catch (err) { console.error(err); root.classList.remove('anim'); $('.curtain')?.remove(); }
+
+      /* ---- reality warp ---- */
+      try {
+        const BASE={fd:'Big Shoulders',w:900,ds:.95,lhk:1.09};
+        const REALITIES=[
+          {id:'838',fd:'Unbounded',w:900,fb:'Syne',fm:'Space Mono'},
+          {id:'1218',fd:'Orbitron',w:900,fb:'Chakra Petch',fm:'VT323'},
+          {id:'10005',fd:'Rubik Glitch',w:400,fb:'Space Mono',fm:'Space Mono'},
+          {id:'199999',fd:'Monoton',w:400,fb:'Syne',fm:'Major Mono Display'},
+          {id:'2149',fd:'Bungee',w:400,fb:'Chakra Petch',fm:'VT323'}];
+        const GLYPH_FONTS=['Unbounded','Orbitron','Rubik Glitch','Monoton','Bungee','VT323','Major Mono Display','Syne','Space Mono','Chakra Petch'];
+        const TINTS=['#e51d4d','#f45b83','#2ee6ff','#ffffff'];
+
+        /* size each reality's headline so it keeps the layout (measured against Big Shoulders) */
+        const cv=document.createElement('canvas').getContext('2d');
+        const meas=(n,w)=>{cv.font=`${w} 100px '${n}', sans-serif`;const m=cv.measureText('VISION\u00d7WANDAREALITY');return{w:m.width,cap:cv.measureText('HXE').actualBoundingBoxAscent}};
+        function fit(r){const b=meas(BASE.fd,BASE.w),a=meas(r.fd,r.w);r.ds=Math.max(.35,Math.min(1.1,BASE.ds*b.w/a.w));r.lhk=Math.max(1,Math.min(1.6,(a.cap*r.ds)/(b.cap*BASE.ds)));r.lsk=Math.max(0,Math.min(1,(r.ds-.6)/.3))}
+        REALITIES.forEach(r=>{r.ds=.55;r.lhk=1.1;r.lsk=0});
+        setTimeout(()=>Promise.all([BASE,...REALITIES].flatMap(r=>[document.fonts.load(`${r.w} 40px '${r.fd}'`),r.fb&&document.fonts.load(`40px '${r.fb}'`),r.fm&&document.fonts.load(`40px '${r.fm}'`)])).then(()=>REALITIES.forEach(fit)).catch(()=>{}),2500);
+
+        /* liquid displacement filter */
+        const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
+        svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;width:0;height:0';
+        svg.innerHTML='<filter id="warp" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>';
+        root.appendChild(svg);
+        const disp=svg.querySelector('feDisplacementMap'),turb=svg.querySelector('feTurbulence');
+        let wobbleEnd=0;
+        function wobble(els,dur=900,peak=34){
+          els.forEach(e=>e.style.filter='url(#warp)');
+          const st=performance.now();wobbleEnd=st+dur;
+          (function f(t){const k=Math.min(1,(t-st)/dur);
+            disp.setAttribute('scale',(peak*Math.sin(Math.PI*Math.min(1,k*1.4))*(1-k)).toFixed(1));
+            turb.setAttribute('baseFrequency',`${(.012+k*.01).toFixed(4)} ${(.06-k*.03).toFixed(4)}`);
+            if(k<1)requestAnimationFrame(f);else if(performance.now()>=wobbleEnd-5){disp.setAttribute('scale','0');els.forEach(e=>e.style.filter='')}})(st)}
+
+        /* letter glitch: each character flickers through other realities' fonts, widths locked so nothing reflows */
+        function glitch(el,frames=13){
+          if(el._g)return;el._g=true;
+          const cs=$$('.c',el);if(!cs.length){el._g=false;return}
+          cs.forEach(c=>c.style.width=c.offsetWidth+'px');el.classList.add('warping');wobble([el],frames*62,22);
+          let f=0;const iv=setInterval(()=>{f++;
+            const settle=f/frames;
+            cs.forEach(c=>{if(Math.random()>settle*.9&&Math.random()<.6){c.style.fontFamily=`'${GLYPH_FONTS[Math.random()*GLYPH_FONTS.length|0]}'`;c.style.color=Math.random()<.25?TINTS[Math.random()*TINTS.length|0]:''}else{c.style.fontFamily='';c.style.color=''}});
+            if(f>=frames){clearInterval(iv);cs.forEach(c=>{c.style.fontFamily='';c.style.color='';c.style.width=''});el.classList.remove('warping');el._g=false}},62)}
+        $$('h1,h2').forEach(h=>h.addEventListener('pointerenter',()=>glitch(h)));
+        const h1=$('.hero h1');
+        setInterval(()=>{const r=h1.getBoundingClientRect();if(!document.hidden&&!busy&&r.bottom>0&&r.top<innerHeight&&h1.classList.contains('in'))glitch(h1,16)},7000);
+
+        /* whole-page reality shift */
+        const hud=document.createElement('div');hud.className='warp-hud';hud.setAttribute('role','status');root.appendChild(hud);
+        const hint=document.createElement('div');hint.className='warp-hint';hint.innerHTML='<b>✦</b> Reality shifts on its own · click empty space <span class="k">or press R</span> to warp now';root.appendChild(hint);
+        let busy=false,last=null,warped=false;
+        addEventListener('scroll',()=>hint.classList.toggle('gone',warped||scrollY>innerHeight*.6),{passive:true});
+        function setReality(r){
+          const s=root.style;
+          if(r){s.setProperty('--fd',`'${r.fd}', sans-serif`);s.setProperty('--fb',`'${r.fb}', sans-serif`);s.setProperty('--fm',`'${r.fm}', monospace`);s.setProperty('--ds',r.ds.toFixed(3));s.setProperty('--lhk',(r.lhk*BASE.lhk).toFixed(3));s.setProperty('--lsk',r.lsk.toFixed(2))}
+          else['--fd','--fb','--fm','--ds','--lhk','--lsk'].forEach(p=>s.removeProperty(p));
+          root.classList.toggle('shifted',!!r)}
+        async function transition(fn,x,y){
+          html.style.setProperty('--wx',x+'px');html.style.setProperty('--wy',y+'px');
+          const fl=document.createElement('div');fl.className='warp-flash';root.appendChild(fl);setTimeout(()=>fl.remove(),950);
+          if(document.startViewTransition){html.classList.add('vt-warp');try{await document.startViewTransition(fn).finished}catch(e){}html.classList.remove('vt-warp')}
+          else fn();
+          wobble($$('h1.in,h2.in').filter(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}),1100,40)}
+        async function shift(x=innerWidth/2,y=innerHeight/2,auto=false){
+          if(busy)return;busy=true;if(!auto){warped=true;hint.classList.add('gone')}
+          const pool=REALITIES.filter(r=>r!==last),r=pool[Math.random()*pool.length|0];last=r;
+          await transition(()=>setReality(r),x,y);
+          for(let n=auto?2:3;n>0;n--){hud.innerHTML=`⟲ Reality <b>${r.id}</b> · restoring 616 in ${n}`;hud.classList.add('on');await new Promise(res=>setTimeout(res,1000))}
+          hud.innerHTML='⟲ Restoring <b>Earth-616</b>';
+          await transition(()=>setReality(null),x,y);
+          hud.classList.remove('on');busy=false}
+        addEventListener('click',e=>{
+          if(e.button!==0||html.classList.contains('gated')||e.composedPath().some(n=>n.matches&&n.matches('a,button,input,select,textarea,label,.card,.nav,.menu,#tbar,#gate')))return;
+          if(String(getSelection())!=='')return;shift(e.clientX,e.clientY)});
+        /* continuous auto-cycle: a new warp every 4–10 s (random), counted from the end of the last one.
+           It waits while you are mid-scroll so text doesn't reflow under you, and pauses in background tabs. */
+        let lastUserScroll=0;addEventListener('scroll',()=>lastUserScroll=performance.now(),{passive:true});
+        const rand=(a,b)=>a+Math.random()*(b-a);
+        const scheduleAuto=(ms=rand(4000,10000))=>setTimeout(runAuto,ms);
+        async function runAuto(){
+          if(document.hidden||busy||!root.classList.contains('ready')||html.classList.contains('gated')||(performance.now()-lastUserScroll<900&&!html.classList.contains('autoscrolling')))return scheduleAuto(1000);
+          await shift(rand(.2,.8)*innerWidth,rand(.25,.75)*innerHeight,true);
+          scheduleAuto()}
+        scheduleAuto(rand(4000,10000)+1500);
+        addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!html.classList.contains('gated')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))shift()});
+      } catch (err) { console.error(err); }
+    }
+
+    return () => {
+      alive = false; ac.abort();
+      tms.forEach((id) => window.clearTimeout(id)); ivs.forEach((id) => window.clearInterval(id));
+      obs.forEach((o) => o.disconnect()); muts.forEach((o) => o.disconnect());
+      gstyle.remove();
+      html.classList.remove('vt-warp');
+      html.style.removeProperty('--wx'); html.style.removeProperty('--wy');
+    };
+  }
+
+  window.LAYOUTS = window.LAYOUTS || {};
+  window.LAYOUTS[KEY] = { label: 'Vision × Wanda', type: 'Type 2', name: 'Vision × Wanda hackathon page: ink-sketch image reveals, reversible scroll motion, reality warp', render, mount };
+})();

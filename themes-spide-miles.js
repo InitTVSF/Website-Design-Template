@@ -20,9 +20,11 @@
      look     stage palette: red | blue | noir | pink | violet | ham
 
    MEDIA
-   media.video / media.audio are git-ignored local files (see
-   assets/spidey/README.md). Without them the "Now playing" card shows
-   its poster and the theme bar has no sound button.
+   media.video / media.audio are committed, compressed files (see
+   assets/spidey/README.md). Bump ?v= whenever you replace one, so phones
+   and caches fetch the new file instead of an old copy.
+   Without them the "Now playing" card shows its poster and the theme bar
+   has no sound button.
    Images in assets/placeholder/spidey are third-party art for internal
    review only. Replace them before deploying publicly.
    ===================================================================== */
@@ -62,8 +64,8 @@
     },
 
     media: {
-      video: { src: 'assets/spidey/leap-of-faith.mp4', poster: P + 'spiderverse-hero.jpg' },
-      audio: { src: 'assets/spidey/theme.mp3', volume: 0.6, title: "What's up danger" }
+      video: { src: 'assets/spidey/leap-of-faith.mp4?v=2', poster: P + 'spiderverse-hero.jpg' },
+      audio: { src: 'assets/spidey/theme.mp3?v=2', volume: 0.6, title: "What's up danger" }
     },
 
     copy: {

@@ -37,7 +37,7 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
 <div class="cursor" aria-hidden="true"></div><div class="cursor-dot" aria-hidden="true"></div>
 <header class="wrap topbar"><a class="brand" href="#home"><span class="sigil">✦</span> VISION × WANDA / HACK 01</a><nav class="nav" id="nav"><a class="active" href="#home">01 — Home</a><a href="#story">About</a><a href="#collection">Tracks</a><a href="#duo">How it works</a></nav><button class="menu" id="menu" aria-label="Toggle navigation">MENU +</button></header>
 <main>
-<section class="wrap hero" id="home"><div class="hero-copy"><div class="eyebrow">48-hour hackathon / Season 01</div><h1><span class="outline">VISION</span><span>× WANDA</span><span class="outline">REALITY</span></h1><p>Two forces, one weekend. Bring Vision’s logic and Wanda’s chaos, team up, and build something that rewrites reality in 48 hours.</p><div class="actions"><a class="btn" href="#duo">Register your team ↗</a><a class="text-link" href="#collection">Explore the tracks</a></div><div class="scroll-note">SCROLL TO ENTER THE HEX &nbsp; ↓</div></div><div class="hero-art"><img src="${IMG}scarlet-portrait.jpg" alt="Scarlet Witch surrounded by crimson and violet energy"><div class="orbit"></div><div class="float-label"><b>HEX / 48H</b>TEAMS: 2–4 MEMBERS<br>REGISTRATION: OPEN</div></div></section>
+<section class="wrap hero" id="home"><div class="hero-copy"><div class="eyebrow">48-hour hackathon / Season 01</div><h1><span class="outline">VISION</span><span>× WANDA</span><span class="outline">REALITY</span></h1><p>Two forces, one weekend. Bring Vision’s logic and Wanda’s chaos, team up, and build something that rewrites reality in 48 hours.</p><div class="actions"><a class="btn" href="#duo">Register your team ↗</a><a class="text-link" href="#collection">Explore the tracks</a></div><div class="scroll-note">SCROLL TO ENTER THE HEX &nbsp; ↓</div></div><div class="hero-art"><img src="${IMG}scarlet-portrait.jpg" alt="Scarlet Witch surrounded by crimson and violet energy"><div class="orbit"><i></i></div><div class="float-label"><b>HEX / 48H</b>TEAMS: 2–4 MEMBERS<br>REGISTRATION: OPEN</div></div></section>
 <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>48 hours <em>✦</em> 4 tracks <em>✦</em> Build <em>✦</em> Break <em>✦</em> Rewrite reality <em>✦</em> Mentors all night <em>✦</em> Demo day <em>✦</em></span><span>48 hours <em>✦</em> 4 tracks <em>✦</em> Build <em>✦</em> Break <em>✦</em> Rewrite reality <em>✦</em> Mentors all night <em>✦</em> Demo day <em>✦</em></span></div></div>
 <section class="split" id="story"><div class="wrap split-inner"><div class="split-visual"><img src="${IMG}scarlet-orbit.jpg" alt="Scarlet Witch casting cosmic magic"></div><div class="split-copy"><div class="eyebrow">Chapter 01 / The anomaly</div><h2>About the <span>Hack.</span></h2><p>Vision is built from logic; Wanda bends the rules of existence. This hackathon asks you to be both: engineer it properly, then imagine it wildly. First-timers and veterans are welcome. Form a team, pick a track and ship a working prototype before the clock runs out.</p><div class="facts"><div class="fact"><b>48</b><small>Hours of non-stop building</small></div><div class="fact"><b>04</b><small>Tracks to choose from</small></div><div class="fact"><b>2–4</b><small>Members per team</small></div><div class="fact"><b>01</b><small>Demo to change minds</small></div></div></div></div></section>
 <section class="collection" id="collection"><div class="wrap"><div class="section-head"><div><div class="micro">Choose your power / 04 tracks</div><h2>The <span>Tracks</span></h2></div><p>Every track is a power. Pick one, or combine two and break the rules on purpose.</p></div><div class="cards"><a class="card" href="#duo"><img src="${IMG}vision-quest.jpg" alt="Vision in a futuristic portrait"><div class="card-meta"><b>Mind Stone</b><span>AI · ML ↗</span></div></a><a class="card" href="#duo"><img src="${IMG}scarlet-tarot.jpg" alt="Scarlet Witch in a tarot-inspired illustration"><div class="card-meta"><b>Chaos Magic</b><span>GAMES · XR ↗</span></div></a><a class="card" href="#duo"><img src="${IMG}vision-awakening.jpg" alt="Vision surrounded by radiant energy"><div class="card-meta"><b>Synthezoid</b><span>HARDWARE · IOT ↗</span></div></a><a class="card" href="#duo"><img src="${IMG}vision-and-wanda.jpg" alt="Vision and Wanda together in a vintage painted portrait"><div class="card-meta"><b>Westview</b><span>SOCIAL IMPACT ↗</span></div></a></div></div></section>
@@ -196,9 +196,10 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
         const bar=$('.progress'),hero=$('.hero'),split=$('.split'),pars=$$('[data-par]');let ticking=false;
         function onScroll(){ticking=false;const y=scrollY,H=innerHeight,max=document.documentElement.scrollHeight-H;
           bar.style.transform=`scaleX(${max>0?y/max:0})`;
+          const sr=split.getBoundingClientRect(),pr=pars.map(img=>img.parentNode.getBoundingClientRect());
           if(y<H*1.5)hero.style.setProperty('--sy',y.toFixed(1));
-          const sr=split.getBoundingClientRect();if(sr.bottom>0&&sr.top<H)split.style.setProperty('--p',((sr.top+sr.height/2-H/2)/H).toFixed(3));
-          pars.forEach(img=>{const r=img.parentNode.getBoundingClientRect();if(r.bottom<0||r.top>H)return;
+          if(sr.bottom>0&&sr.top<H)split.style.setProperty('--p',((sr.top+sr.height/2-H/2)/H).toFixed(3));
+          pars.forEach((img,i)=>{const r=pr[i];if(r.bottom<0||r.top>H)return;
             const p=Math.max(-1,Math.min(1,(r.top+r.height/2-H/2)/H));img.style.translate=`0 ${(p*-45).toFixed(1)}px`})}
         addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
         addEventListener('resize',onScroll);onScroll();
@@ -293,14 +294,13 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
         svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;width:0;height:0';
         svg.innerHTML='<filter id="warp" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>';
         root.appendChild(svg);
-        const disp=svg.querySelector('feDisplacementMap'),turb=svg.querySelector('feTurbulence');
+        const disp=svg.querySelector('feDisplacementMap');
         let wobbleEnd=0;
         function wobble(els,dur=900,peak=34){
           els.forEach(e=>e.style.filter='url(#warp)');
           const st=performance.now();wobbleEnd=st+dur;
           (function f(t){const k=Math.min(1,(t-st)/dur);
             disp.setAttribute('scale',(peak*Math.sin(Math.PI*Math.min(1,k*1.4))*(1-k)).toFixed(1));
-            turb.setAttribute('baseFrequency',`${(.012+k*.01).toFixed(4)} ${(.06-k*.03).toFixed(4)}`);
             if(k<1)requestAnimationFrame(f);else if(performance.now()>=wobbleEnd-5){disp.setAttribute('scale','0');els.forEach(e=>e.style.filter='')}})(st)}
 
         /* letter glitch: each character flickers through other realities' fonts, widths locked so nothing reflows */

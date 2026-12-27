@@ -54,5 +54,8 @@ window.GATES = {
   globe:  { kicker: 'One paper world · Every stop is part of the event', sub: 'Spin the wheel to travel between the pages.', enter: 'Spin the globe', glyph: '◍', style: 'iris' },
 
   /* ---------- Spide Miles (Spider-Verse comic fest) ---------- */
-  spidey: { kicker: 'Codev presents · Earth-1610', title: 'AARAMBH 4.0', sub: "When will I know I'm ready? You won't. It's a leap of faith.", enter: 'Take the leap', mute: 'Leap in silence', glyph: '🕷', style: 'glitch', scramble: true }
+  spidey: { kicker: 'Codev presents · Earth-1610', title: 'AARAMBH 4.0', sub: "When will I know I'm ready? You won't. It's a leap of faith.", enter: 'Take the leap', mute: 'Leap in silence', glyph: '🕷', style: 'glitch', scramble: true },
+
+  /* ---------- Vision × Wanda (reality warp) ---------- */
+  vision: { kicker: '48-hour hackathon · Season 01', title: 'VISION × WANDA', sub: 'Two forces, one weekend. Reality is about to bend.', enter: 'Enter the hex', glyph: '✦', style: 'iris', scramble: true }
 };

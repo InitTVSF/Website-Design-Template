@@ -168,13 +168,13 @@ i.w,i.c,i.wd{font-style:inherit;display:inline-block}i.w{white-space:nowrap}
 @media(pointer:coarse){.warp-hint .k{display:none}}
 @media(max-width:760px){.warp-hint{bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 36px)}}
 /* scrolling up: images draw bottom-to-top and the scan line travels upward */
-.card.in.from-top .draw{animation-name:drawInUp}
-.hero-art.in.from-top img{animation-name:drawInUp,breathe}
-.split-visual.in.from-top img,.duo-image.in.from-top img{animation-name:drawInUp,breathe2}
-.from-top.in>.scan{animation-name:scanUp}
-@keyframes drawInUp{0%{clip-path:inset(100% 0 0 0);filter:grayscale(1) contrast(2.6) brightness(1.2) saturate(1)}50%{clip-path:inset(0 0 0 0);filter:grayscale(1) contrast(2.6) brightness(1.2) saturate(1)}100%{clip-path:inset(0 0 0 0);filter:var(--f)}}
-@keyframes scanUp{0%{top:var(--scanEnd,100%);opacity:1}50%{top:0;opacity:1}58%,100%{top:0;opacity:0}}
-.from-top.section-head:after{transform-origin:100% 0}
+
+
+
+
+
+
+
 /* extra motion */
 .anim .eyebrow:after,.anim .micro:after{content:'_';margin-left:3px;animation:caret 1s steps(1) infinite}
 @keyframes caret{50%{opacity:0}}

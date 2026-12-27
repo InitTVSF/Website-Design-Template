@@ -163,19 +163,26 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
 
         /* ---- observer ---- */
         const delayOf=el=>parseFloat(getComputedStyle(el).getPropertyValue('--d'))||0;
-        // replays in both directions: an element resets once it is fully off screen, and comes back in from
-        // whichever side you are scrolling from (--dir 1 = from below, -1 = from above)
+        // reveals play only while you scroll down: an element resets once it is fully below the screen, so
+        // scrolling back up finds everything above already in place. Anything first met while scrolling up
+        // (say after reloading mid-page) appears already finished.
         let sdir=1,lastSY=scrollY;
         addEventListener('scroll',()=>{const y=scrollY;if(y!==lastSY){sdir=y<lastSY?-1:1;lastSY=y}},{passive:true});
         const timers=new WeakMap(),scrOf=el=>[el,...$$('[data-scr]',el)].filter(x=>x.dataset.scr!==undefined);
         const io=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(!e.isIntersecting||el.classList.contains('in'))return;
-          const up=sdir<0;el.style.setProperty('--dir',up?-1:1);el.classList.toggle('from-top',up);el.classList.add('in');
+          el.classList.add('in');
+          if(sdir<0){finishNow(el);return}
           const d=delayOf(el),ts=[];
           scrOf(el).forEach(x=>{restore(x);ts.push(setTimeout(()=>(x.dataset.count!==undefined?countUp:scramble)(x),(d+(parseFloat(x.dataset.scr)||0))*1000))});
           if(el.matches('[data-r],.card'))ts.push(setTimeout(()=>el.classList.add('done'),(d+1.3)*1000));
           timers.set(el,ts)}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+        function finishNow(el){
+          scrOf(el).forEach(restore);
+          el.getAnimations({subtree:true}).forEach(a=>{const t=a.effect&&a.effect.getTiming();if(t&&t.iterations!==Infinity)try{a.finish()}catch(_){}});
+          if(el.matches('[data-r],.card'))el.classList.add('done')}
         const out=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting||!el.classList.contains('in'))return;
-          (timers.get(el)||[]).forEach(clearTimeout);scrOf(el).forEach(restore);el.classList.remove('in','done','from-top')}),{threshold:0});
+          if(e.boundingClientRect.top<0)return; /* left over the top: stays finished */
+          (timers.get(el)||[]).forEach(clearTimeout);scrOf(el).forEach(restore);el.classList.remove('in','done')}),{threshold:0});
 
         function start(){root.classList.add('ready');
           $$('.split-h,.split-p,[data-r],.hero-art,.split-visual,.card,.duo-image,.section-head').forEach(el=>{io.observe(el);out.observe(el)})}

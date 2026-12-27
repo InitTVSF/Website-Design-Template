@@ -14,7 +14,7 @@
    - reveals replay in both scroll directions (from above when scrolling up)
    - scroll-linked ticker, lean, parallax, progress bar; sparks, cursor
    - reality warp: hovering a heading glitches its letters through other
-     fonts; every 4–10 s (or on click / R) the page shifts into another
+     fonts; every 10–20 s (or on click / R) the page shifts into another
      reality's fonts, then restores Earth-616
 
    Everything it starts (listeners, timers, loops, observers, the
@@ -120,20 +120,20 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
           else if(ch.nodeType===1&&ch.tagName!=='BR')walk(ch)})})(el);el.classList.add('split-h')}
         function splitWords(el){let n=0;el.innerHTML=el.textContent.split(/(\s+)/).map(p=>/^\s+$/.test(p)||!p?p:`<i class="wd" style="--i:${n++}">${p}</i>`).join('');el.classList.add('split-p')}
 
-        const h1=$('.hero h1');splitChars(h1);h1.style.setProperty('--base','.15s');
+        const h1=$('.hero h1');splitChars(h1);h1.style.setProperty('--base','.08s');
         $$('h2').forEach(splitChars);
-        $$('.hero-copy p,.split-copy p,.section-head p,.duo-copy p').forEach(p=>{splitWords(p);p.style.setProperty('--base',p.closest('.hero')?'.55s':'.2s')});
+        $$('.hero-copy p,.split-copy p,.section-head p,.duo-copy p').forEach(p=>{splitWords(p);p.style.setProperty('--base',p.closest('.hero')?'.35s':'.12s')});
 
         /* ---- reveal targets ---- */
         const R=(el,d=0)=>{el.dataset.r='';el.style.setProperty('--d',d+'s')};
         $$('.eyebrow,.micro').forEach(e=>{R(e);e.dataset.scr=''});
-        R($('.actions'),.8);R($('.scroll-note'),1.1);R($('.duo-copy .btn'),.5);
-        $$('.steps li').forEach((li,i)=>R(li,.3+i*.1));
-        $$('.fact').forEach((f,i)=>{R(f,.25+i*.12);const b=$('b',f);b.dataset.scr='.3';if(/^\d+$/.test(b.textContent))b.dataset.count=''});
-        $$('.footer>*').forEach((f,i)=>R(f,i*.12));
+        R($('.actions'),.5);R($('.scroll-note'),.7);R($('.duo-copy .btn'),.3);
+        $$('.steps li').forEach((li,i)=>R(li,.18+i*.07));
+        $$('.fact').forEach((f,i)=>{R(f,.15+i*.08);const b=$('b',f);b.dataset.scr='.2';if(/^\d+$/.test(b.textContent))b.dataset.count=''});
+        $$('.footer>*').forEach((f,i)=>R(f,i*.08));
         $$('.nav a').forEach((a,i)=>a.style.setProperty('--i',i+2));$('.menu').style.setProperty('--i',2);
-        $$('.card').forEach((c,i)=>{c.style.setProperty('--d',(i*.13)+'s');$('.card-meta span',c).dataset.scr='.9'});
-        $('.float-label b').dataset.scr='1.4';
+        $$('.card').forEach((c,i)=>{c.style.setProperty('--d',(i*.08)+'s');$('.card-meta span',c).dataset.scr='.55'});
+        $('.float-label b').dataset.scr='.8';
 
         /* ---- drawing frames, scan lines, image clips ---- */
         const NS='http://www.w3.org/2000/svg';
@@ -183,9 +183,9 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
            lifts. Without it, the page's own curtain opens and the intro follows. */
         window.setTimeout(()=>{
           if(html.classList.contains('gated')){$('.curtain')?.remove();
-            const mo=new MutationObserver(()=>{if(!html.classList.contains('gated')){mo.disconnect();setTimeout(start,350)}});
+            const mo=new MutationObserver(()=>{if(!html.classList.contains('gated')){mo.disconnect();setTimeout(start,150)}});
             mo.observe(html,{attributes:true,attributeFilter:['class']});muts.push(mo)}
-          else{root.classList.add('curtain-on');setTimeout(start,1050);setTimeout(()=>$('.curtain')?.remove(),2200)}},0);
+          else{root.classList.add('curtain-on');setTimeout(start,600);setTimeout(()=>$('.curtain')?.remove(),1300)}},0);
 
         /* ---- active nav ---- */
         const links=$$('.nav a');
@@ -352,16 +352,16 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
         addEventListener('click',e=>{
           if(e.button!==0||html.classList.contains('gated')||e.composedPath().some(n=>n.matches&&n.matches('a,button,input,select,textarea,label,.card,.nav,.menu,#tbar,#gate')))return;
           if(String(getSelection())!=='')return;shift(e.clientX,e.clientY)});
-        /* continuous auto-cycle: a new warp every 4–10 s (random), counted from the end of the last one.
+        /* continuous auto-cycle: a new warp every 10–20 s (random), counted from the end of the last one.
            It waits while you are mid-scroll so text doesn't reflow under you, and pauses in background tabs. */
         let lastUserScroll=0;addEventListener('scroll',()=>lastUserScroll=performance.now(),{passive:true});
         const rand=(a,b)=>a+Math.random()*(b-a);
-        const scheduleAuto=(ms=rand(4000,10000))=>setTimeout(runAuto,ms);
+        const scheduleAuto=(ms=rand(10000,20000))=>setTimeout(runAuto,ms);
         async function runAuto(){
           if(document.hidden||busy||!root.classList.contains('ready')||html.classList.contains('gated')||(performance.now()-lastUserScroll<900&&!html.classList.contains('autoscrolling')))return scheduleAuto(1000);
           await shift(rand(.2,.8)*innerWidth,rand(.25,.75)*innerHeight,true);
           scheduleAuto()}
-        scheduleAuto(rand(4000,10000)+1500);
+        scheduleAuto(rand(10000,20000));
         addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!html.classList.contains('gated')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))shift()});
       } catch (err) { console.error(err); }
     }

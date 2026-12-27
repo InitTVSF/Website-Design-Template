@@ -15,11 +15,11 @@ i.w,i.c,i.wd{font-style:inherit;display:inline-block}i.w{white-space:nowrap}
 /* curtain */
 .curtain{display:none}
 .anim.curtain-on .curtain{display:grid;place-items:center;position:fixed;inset:0;z-index:60;pointer-events:none}
-.curtain i{position:absolute;left:0;right:0;height:50.5%;background:#0b070d;animation:curUp 1s var(--io) .9s forwards}
+.curtain i{position:absolute;left:0;right:0;height:50.5%;background:#0b070d;animation:curUp .7s var(--io) .45s forwards}
 .curtain i:first-child{top:0}.curtain i:nth-child(2){bottom:0;animation-name:curDown}
-.curtain div{position:relative;text-align:center;font:10px var(--fm);letter-spacing:.3em;color:var(--pink);animation:fadeOut .3s ease .8s forwards}
+.curtain div{position:relative;text-align:center;font:10px var(--fm);letter-spacing:.3em;color:var(--pink);animation:fadeOut .25s ease .4s forwards}
 .curtain b{display:block;font-size:44px;color:var(--red);margin-bottom:14px;animation:spin 1.6s linear infinite}
-.curtain div:after{content:'';display:block;height:1px;margin-top:14px;background:var(--red);transform-origin:0;animation:grow .8s var(--io) both}
+.curtain div:after{content:'';display:block;height:1px;margin-top:14px;background:var(--red);transform-origin:0;animation:grow .45s var(--io) both}
 @keyframes curUp{to{transform:translateY(-101%)}}@keyframes curDown{to{transform:translateY(101%)}}
 @keyframes fadeOut{to{opacity:0}}@keyframes grow{from{transform:scaleX(0)}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -34,9 +34,9 @@ i.w,i.c,i.wd{font-style:inherit;display:inline-block}i.w{white-space:nowrap}
 /* topbar */
 .topbar:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,var(--red),var(--pink) 30%,var(--line) 60%);transform:scaleX(0);transform-origin:0}
 .anim .topbar{border-bottom-color:transparent}
-.ready .topbar:after,.vw:not(.anim) .topbar:after{transform:scaleX(1);transition:transform 1.6s var(--io)}
+.ready .topbar:after,.vw:not(.anim) .topbar:after{transform:scaleX(1);transition:transform 1s var(--io)}
 .anim .brand,.anim .nav a,.anim .menu{opacity:0;translate:0 -16px}
-.ready .brand,.ready .nav a,.ready .menu{opacity:1;translate:0 0;transition:opacity .7s ease calc(var(--i,0)*.08s),translate .9s var(--ease) calc(var(--i,0)*.08s),color .2s}
+.ready .brand,.ready .nav a,.ready .menu{opacity:1;translate:0 0;transition:opacity .45s ease calc(var(--i,0)*.05s),translate .6s var(--ease) calc(var(--i,0)*.05s),color .2s}
 .sigil{position:relative}.sigil:after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--red);animation:pulse 2.4s ease-out infinite}
 .anim .sigil{animation:spin 14s linear infinite}
 @keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2);opacity:0}}
@@ -44,21 +44,21 @@ i.w,i.c,i.wd{font-style:inherit;display:inline-block}i.w{white-space:nowrap}
 .nav a.active:after,.nav a:hover:after{transform:scaleX(1);transform-origin:0 50%}
 /* split text */
 .anim .split-h .c{opacity:0}
-.split-h.in .c{animation:charIn 1.05s var(--ease) both;animation-delay:calc(var(--base,0s) + var(--i)*32ms)}
-.hero h1.in .outline .c{animation:charIn 1.05s var(--ease) both,strokeWave 6s ease-in-out infinite;animation-delay:calc(var(--base,0s) + var(--i)*32ms),calc(2.6s + var(--i)*90ms)}
-.hero h1.in span:not(.outline){animation:glitch 5s steps(1) 3s infinite}
-.duo-copy h2.in span{animation:glowText 2.6s ease-in-out 2s infinite alternate}
+.split-h.in .c{animation:charIn .7s var(--ease) both;animation-delay:calc(var(--base,0s) + var(--i)*20ms)}
+.hero h1.in .outline .c{animation:charIn .7s var(--ease) both,strokeWave 6s ease-in-out infinite;animation-delay:calc(var(--base,0s) + var(--i)*20ms),calc(1.6s + var(--i)*90ms)}
+.hero h1.in span:not(.outline){animation:glitch 5s steps(1) 2s infinite}
+.duo-copy h2.in span{animation:glowText 2.6s ease-in-out 1.2s infinite alternate}
 @keyframes charIn{from{opacity:0;transform:translateY(calc(.75em*var(--dir,1))) rotate(calc(12deg*var(--dir,1))) scale(.85);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes strokeWave{0%,16%,100%{-webkit-text-stroke-color:var(--paper);text-shadow:none}7%{-webkit-text-stroke-color:var(--pink);text-shadow:0 0 24px rgba(229,29,77,.9)}}
 @keyframes glitch{0%{text-shadow:none;translate:0 0}90%{text-shadow:4px 0 #2ee6ff,-4px 0 var(--pink);translate:3px 0}91%{text-shadow:-5px 1px #2ee6ff,5px -1px #fff;translate:-4px 0}92%{text-shadow:none;translate:0 0}95%{text-shadow:2px 0 #2ee6ff,-2px 0 #fff;translate:2px 0}96%{text-shadow:none;translate:0 0}}
 @keyframes glowText{from{text-shadow:0 0 0 rgba(229,29,77,0)}to{text-shadow:0 0 28px rgba(229,29,77,.75)}}
 .anim .split-p .wd{opacity:0}
-.split-p.in .wd{animation:wordIn .9s var(--ease) both;animation-delay:calc(var(--base,0s) + var(--i)*16ms)}
+.split-p.in .wd{animation:wordIn .6s var(--ease) both;animation-delay:calc(var(--base,0s) + var(--i)*10ms)}
 @keyframes wordIn{from{opacity:0;transform:translateY(calc(14px*var(--dir,1)));filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
 /* generic reveal */
 .btn{display:inline-block}
 .anim [data-r]{opacity:0;translate:0 calc(32px*var(--dir,1))}
-[data-r].in{opacity:1;translate:0 0;transition:opacity .9s ease var(--d,0s),translate 1.1s var(--ease) var(--d,0s),transform .25s,background .3s}
+[data-r].in{opacity:1;translate:0 0;transition:opacity .55s ease var(--d,0s),translate .7s var(--ease) var(--d,0s),transform .25s,background .3s}
 [data-r].in.done{transition:opacity .3s,translate .35s var(--ease),transform .25s,background .3s}
 /* image "drawing": scan + ink sketch -> colour */
 .hero-art img{--f:grayscale(0) contrast(1.06) brightness(1) saturate(1.12)}
@@ -66,20 +66,20 @@ i.w,i.c,i.wd{font-style:inherit;display:inline-block}i.w{white-space:nowrap}
 .card img{--f:grayscale(0) contrast(1) brightness(1) saturate(.92)}
 .duo-image img{--f:grayscale(0) contrast(1) brightness(1) saturate(.8)}
 .anim .draw{clip-path:inset(0 0 100% 0)}
-.in .draw{animation:drawIn 2s var(--io) both;animation-delay:calc(var(--d,0s) + .1s)}
+.in .draw{animation:drawIn 1.2s var(--io) both;animation-delay:calc(var(--d,0s) + .05s)}
 @keyframes drawIn{0%{clip-path:inset(0 0 100% 0);filter:grayscale(1) contrast(2.6) brightness(1.2) saturate(1)}50%{clip-path:inset(0 0 0 0);filter:grayscale(1) contrast(2.6) brightness(1.2) saturate(1)}100%{clip-path:inset(0 0 0 0);filter:var(--f)}}
 .scan{position:absolute;left:0;right:0;top:0;height:2px;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#fff 30%,var(--pink) 70%,transparent);box-shadow:0 0 18px 4px rgba(244,91,131,.75)}
-.in>.scan{animation:scan 2s var(--io) both;animation-delay:calc(var(--d,0s) + .1s)}
+.in>.scan{animation:scan 1.2s var(--io) both;animation-delay:calc(var(--d,0s) + .05s)}
 @keyframes scan{0%{top:0;opacity:1}50%{top:var(--scanEnd,100%);opacity:1}58%,100%{top:var(--scanEnd,100%);opacity:0}}
 .card{--scanEnd:315px}
 /* living images */
-.hero-art.in img{animation:drawIn 2s var(--io) .1s both,breathe 9s ease-in-out 2.2s infinite alternate}
+.hero-art.in img{animation:drawIn 1.2s var(--io) .05s both,breathe 9s ease-in-out 1.3s infinite alternate}
 .imgclip{position:absolute;inset:0;overflow:hidden;z-index:1}
 .imgclip img{scale:1.2}
-.split-visual.in img,.duo-image.in img{animation:drawIn 2s var(--io) .1s both,breathe2 10s ease-in-out 2.2s infinite alternate}
+.split-visual.in img,.duo-image.in img{animation:drawIn 1.2s var(--io) .05s both,breathe2 10s ease-in-out 1.3s infinite alternate}
 @keyframes breathe{from{scale:1}to{scale:1.045}}@keyframes breathe2{from{scale:1.2}to{scale:1.28}}
 .anim .hero-art:before{transform:skewY(-5deg) scaleY(0);transform-origin:50% 100%}
-.hero-art.in:before{transform:skewY(-5deg) scaleY(1);transition:transform 1.3s var(--io)}
+.hero-art.in:before{transform:skewY(-5deg) scaleY(1);transition:transform .8s var(--io)}
 .hero:before{translate:0 calc(var(--sy,0)*.3px)}
 .anim .hero:before{animation:wFloat 12s ease-in-out infinite alternate}
 @keyframes wFloat{from{transform:rotate(-3deg)}to{transform:rotate(4deg) scale(1.06)}}
@@ -88,7 +88,7 @@ i.w,i.c,i.wd{font-style:inherit;display:inline-block}i.w{white-space:nowrap}
 @keyframes chaos{from{transform:skewX(0)}to{transform:skewX(-10deg)}}
 /* orbit + float label */
 .anim .orbit{opacity:0;scale:.3;animation:spin 16s linear infinite}
-.hero-art.in .orbit{opacity:1;scale:1;transition:opacity 1s 1s,scale 1.5s var(--ease) 1s}
+.hero-art.in .orbit{opacity:1;scale:1;transition:opacity .6s .5s,scale .9s var(--ease) .5s}
 .orbit:before{content:'';position:absolute;inset:16px;border-radius:50%;border:1px dashed rgba(255,255,255,.35)}
 .anim .orbit:before{animation:spin 6s linear infinite reverse}
 .orbit>i{position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:0 0 60px #f02b63,inset 0 0 25px rgba(240,43,99,.5);opacity:0;will-change:opacity}.anim .orbit>i{animation:orbGlow 3s ease-in-out infinite alternate}@keyframes orbGlow{to{opacity:1}}
@@ -96,14 +96,14 @@ i.w,i.c,i.wd{font-style:inherit;display:inline-block}i.w{white-space:nowrap}
 .float-label:before{content:'';position:absolute;inset:-3px;padding:2px;background:conic-gradient(from var(--a),var(--red),transparent 25%,var(--pink) 50%,transparent 75%,var(--red));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spinA 4s linear infinite}
 @keyframes spinA{to{--a:360deg}}
 .anim .float-label{clip-path:inset(-20px -20px -20px 100%)}
-.hero-art.in .float-label{animation:labelIn 1s var(--io) 1.3s both,bob 5s ease-in-out 2.4s infinite}
+.hero-art.in .float-label{animation:labelIn .6s var(--io) .7s both,bob 5s ease-in-out 1.4s infinite}
 @keyframes labelIn{from{clip-path:inset(-20px -20px -20px 100%)}to{clip-path:inset(-20px)}}
 @keyframes bob{50%{translate:0 -12px}}
 /* self-drawing borders */
 .frame{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
 .frame rect{fill:none;stroke:currentColor;stroke-width:1.2;stroke-dasharray:1;stroke-dashoffset:1}
 .vw:not(.anim) .frame rect{stroke-dashoffset:0}
-.in>.frame rect{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s var(--io) calc(var(--d,0s) + .45s)}
+.in>.frame rect{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s var(--io) calc(var(--d,0s) + .25s)}
 .anim .fact{border-color:transparent}
 .fact{position:relative;transition:background .3s}.fact>.frame{color:rgba(255,255,255,.55)}
 .fact:hover{background:rgba(25,5,18,.55)}
@@ -113,13 +113,13 @@ i.w,i.c,i.wd{font-style:inherit;display:inline-block}i.w{white-space:nowrap}
 .card:nth-child(2)>.frame{color:rgba(255,255,255,.6)}
 .duo-image:after{z-index:3}
 .anim .duo-image:after{clip-path:inset(0 100% 0 0)}
-.duo-image.in:after{clip-path:inset(0);transition:clip-path .8s var(--io) 1.7s}
+.duo-image.in:after{clip-path:inset(0);transition:clip-path .5s var(--io) 1s}
 .section-head{position:relative}
 .section-head:after{content:'';position:absolute;left:0;right:0;bottom:-18px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:0}
-.section-head.in:after,.vw:not(.anim) .section-head:after{transform:scaleX(1);transition:transform 1.5s var(--io) .3s}
+.section-head.in:after,.vw:not(.anim) .section-head:after{transform:scaleX(1);transition:transform .9s var(--io) .15s}
 /* cards */
 .anim .card{opacity:0;translate:0 calc(90px*var(--dir,1));rotate:calc(3deg*var(--dir,1))}
-.card.in{opacity:1;translate:0 0;rotate:0deg;transition:opacity .8s ease var(--d),translate 1.2s var(--ease) var(--d),rotate 1.2s var(--ease) var(--d),transform .35s,box-shadow .35s}
+.card.in{opacity:1;translate:0 0;rotate:0deg;transition:opacity .5s ease var(--d),translate .75s var(--ease) var(--d),rotate .75s var(--ease) var(--d),transform .35s,box-shadow .35s}
 .card.in.done{transition:transform .35s,box-shadow .35s,translate .35s,rotate .35s}
 .card img{transition:scale .9s var(--ease)}.card:hover img{scale:1.08}
 .card:after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);translate:-120% 0;transition:translate 1s ease}
@@ -155,7 +155,7 @@ i.w,i.c,i.wd{font-style:inherit;display:inline-block}i.w{white-space:nowrap}
 .warp-hud b{color:var(--pink);font-weight:700}
 .warp-hud.on{opacity:1;translate:-50% 0}
 .warp-hint{position:fixed;left:18px;bottom:18px;z-index:30;background:#100b13f2;border:1px solid rgba(244,91,131,.5);color:#d9ccd3;padding:9px 13px;font:10px var(--fm);letter-spacing:.12em;text-transform:uppercase;opacity:0;translate:0 10px;transition:opacity .6s,translate .6s var(--ease)}
-.warp-hint b{color:var(--red)}.ready .warp-hint.gone{opacity:0;translate:0 10px;transition-delay:0s}.ready .warp-hint{opacity:1;translate:0 0;transition-delay:2.5s}
+.warp-hint b{color:var(--red)}.ready .warp-hint.gone{opacity:0;translate:0 10px;transition-delay:0s}.ready .warp-hint{opacity:1;translate:0 0;transition-delay:1.5s}
 @media(pointer:coarse){.warp-hint .k{display:none}}
 @media(max-width:760px){.warp-hint{bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 36px)}}
 /* scrolling up: images draw bottom-to-top and the scan line travels upward */

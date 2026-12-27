@@ -332,6 +332,7 @@
     const app = $('app'), offs = [], timers = [];
     const on = (el, ev, fn, opt) => { if (!el) return; el.addEventListener(ev, fn, opt); offs.push(() => el.removeEventListener(ev, fn, opt)); };
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+    const bust = (u) => u + (u.includes('?') ? '&' : '?') + 'r=' + Date.now(); /* a URL no cache has seen */
     const sp = t.spiders, tr = S.tracks;
 
     /* ---------- web-shooter sound (synthesised, no file) ---------- */
@@ -416,7 +417,13 @@
     if (ta && ta.src) {
       track = document.createElement('audio');
       track.src = ta.src; track.loop = true; track.volume = 0; track.preload = device.saveData ? 'none' : 'metadata';
-      track.addEventListener('error', () => { track = null; trackOn = false; helpers.audio = null; helpers.onAudio(); }); /* file not supplied */
+      let trackRetried = false;
+      track.addEventListener('error', () => {
+        if (!track) return;
+        /* first failure: retry once past any cached 404 (a phone that visited before the file existed) */
+        if (!trackRetried) { trackRetried = true; track.src = bust(ta.src); track.load(); return; }
+        track = null; trackOn = false; helpers.audio = null; helpers.onAudio(); /* file really missing */
+      });
       helpers.audio = { on: () => trackOn, toggle: () => { store.set('ev-sound', trackOn ? '0' : '1'); unlocked = true; update(); } };
       const GEST = ['pointerdown', 'keydown', 'touchend'];
       const gesture = (e) => { if (e.target.closest && e.target.closest('#tbar [data-act="sound"]')) return; unlocked = true; update(); };
@@ -470,7 +477,17 @@
       if (start) play();
     };
     on(playBtn, 'click', () => { store.set('ev-sound', '1'); play(); });
-    on(vid, 'error', () => { broken = true; prompt('missing'); $('now-note').textContent = 'clip coming soon'; });
+    let vidRetried = false;
+    on(vid, 'error', () => {
+      if (!vid.getAttribute('src')) return;
+      /* first failure: retry once with a fresh request, past any cached 404 or a dropped download */
+      if (!vidRetried && vsrc) {
+        vidRetried = true; const want = !cin.hidden && msg.hidden && !document.documentElement.classList.contains('gated'); /* not behind the entry screen: its tap starts it */
+        vid.src = bust(vsrc); vid.load(); if (want) play();
+        return;
+      }
+      broken = true; prompt('missing'); $('now-note').textContent = 'clip coming soon';
+    });
     on(vid, 'timeupdate', () => {
       if (!vid.duration) return;
       prog.style.width = (vid.currentTime / vid.duration * 100) + '%';

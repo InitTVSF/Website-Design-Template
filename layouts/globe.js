@@ -76,6 +76,12 @@
       </article>
     </div>
   </div>
+  <div class="gb-mini" id="gb-mini" role="group" aria-label="Change page" hidden>
+    <button type="button" class="gb-mini-arw" data-mstep="-1" aria-label="Previous page">‹</button>
+    <button type="button" class="gb-mini-g" id="gb-mini-g" aria-label="Back to the globe"><canvas id="gb-mcv" aria-hidden="true"></canvas></button>
+    <button type="button" class="gb-mini-arw" data-mstep="1" aria-label="Next page">›</button>
+    <span class="gb-mini-n" id="gb-mini-n" aria-live="polite"></span>
+  </div>
 </main>
 <footer class="gb-foot g">
   <div class="in">
@@ -194,6 +200,7 @@
       body.innerHTML = leaf(s, t, S, esc); body.scrollTop = 0;
       $('gb-idx').textContent = `${i + 1} of ${N}`;
       stage.setAttribute('aria-valuenow', i + 1); stage.setAttribute('aria-valuetext', `${s.n}, ${s.city}`);
+      $('gb-mini-n').textContent = s.n;
       if (s.type === 'register') Object.entries(fs).forEach(([id, v]) => { const el = $(id); if (el) el.value = v; });
       cd();
     }
@@ -275,7 +282,34 @@
     }
     let raf = 0, last = 0;
     const kick = () => { if (!raf && alive) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-    function tick(now) { raf = 0; if (!alive) return; const dt = Math.min(64, Math.max(0, now - last)); last = now; const busy = update(dt); draw(); if (busy) raf = requestAnimationFrame(tick); }
+    function tick(now) { raf = 0; if (!alive) return; const dt = Math.min(64, Math.max(0, now - last)); last = now; const busy = update(dt); draw(); drawMini(); if (busy) raf = requestAnimationFrame(tick); }
+
+    /* mini globe: once the big globe scrolls out of view (phones, where the leaf sits below it),
+       a small copy floats at the bottom right. It mirrors the big canvas, so the lift and pin show too. */
+    const mini = $('gb-mini'), mcv = $('gb-mcv'), mctx = mcv.getContext('2d');
+    let miniOn = false;
+    function drawMini() {
+      if (!miniOn || !L.R) return;
+      const s = mcv.width, r = L.R * 1.08 * L.dpr, x = L.cx * L.dpr - r, y = L.cy * L.dpr - r;
+      mctx.clearRect(0, 0, s, s);
+      mctx.save(); mctx.beginPath(); mctx.arc(s / 2, s / 2, s / 2, 0, TAU); mctx.clip();
+      mctx.drawImage(cv, x, y, 2 * r, 2 * r, 0, 0, s, s); mctx.restore();
+    }
+    const mio = new IntersectionObserver(([en]) => {
+      const on = en.intersectionRatio < .2 && en.boundingClientRect.top < 0; /* scrolled past it, not before it */
+      if (on === miniOn) return;
+      miniOn = on; mini.hidden = false; mini.classList.toggle('on', on); mini.inert = !on;
+      if (on) { mcv.width = mcv.height = Math.round(mcv.clientWidth * (L.dpr || 1)) || 1; drawMini(); }
+    }, { threshold: [0, .2, .5] });
+    mio.observe(stage);
+    const onMini = (e) => {
+      const b = e.target.closest('[data-mstep], #gb-mini-g'); if (!b) return;
+      if (b.id === 'gb-mini-g') { stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); return; }
+      nudge(+b.dataset.mstep);
+      const lf = body.closest('.gb-leaf'), top = lf.getBoundingClientRect().top;
+      if (top < 0) window.scrollBy({ top: top - 12, behavior: reduce ? 'auto' : 'smooth' }); /* show the new page from its start */
+    };
+    mini.addEventListener('click', onMini);
 
     /* drawing */
     const mix = (a, b, k) => { const p = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
@@ -483,7 +517,7 @@
     };
     root.addEventListener('click', onClick);
     const onHash = () => { const i = fromHash(); if (i >= 0 && ST[i].k !== hashSet) { hashSet = ST[i].k; go(i); } };
-    const onResize = () => { layout(); draw(); };
+    const onResize = () => { layout(); draw(); drawMini(); };
     addEventListener('hashchange', onHash);
     addEventListener('resize', onResize);
     const ro = new ResizeObserver(onResize); ro.observe(stage);
@@ -496,12 +530,13 @@
       .catch(() => { if (!alive) return; $('gb-load').textContent = 'The map could not load. Serve the site over http (for example: npx serve .) and reload.'; ready = true; kick(); });
 
     return () => {
-      alive = false; cancelAnimationFrame(raf); clearInterval(timer); ro.disconnect();
+      alive = false; cancelAnimationFrame(raf); clearInterval(timer); ro.disconnect(); mio.disconnect();
       root.removeEventListener('click', onClick);
       removeEventListener('hashchange', onHash); removeEventListener('resize', onResize);
     };
   }
 
   window.LAYOUTS = window.LAYOUTS || {};
-  window.LAYOUTS[KEY] = { type: 'Type 3', label: 'Paper Globe', name: 'One globe, a wheel of pages, a leaf for each', render, mount };
+  /* prefetch: fetched in the background by app.js so the globe opens fast from another design */
+  window.LAYOUTS[KEY] = { prefetch: [MAP, ...LIBS.map((l) => l[0])], type: 'Type 3', label: 'Paper Globe', name: 'One globe, a wheel of pages, a leaf for each', render, mount };
 })();

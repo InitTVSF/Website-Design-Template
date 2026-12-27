@@ -51,5 +51,8 @@ window.GATES = {
   sicko:  { kicker: 'C:\\> RUN SICKO.EXE · 1997 → 2026', title: 'SICKO MODE', sub: 'Two days, three eras, one showcase. Turn your sound up.', enter: 'Press play', mute: 'Enter on mute', glyph: '⏻', style: 'mosh', scramble: true },
 
   /* ---------- Paper Globe (spin-to-navigate globe) ---------- */
-  globe:  { kicker: 'One paper world · Every stop is part of the event', sub: 'Spin the wheel to travel between the pages.', enter: 'Spin the globe', glyph: '◍', style: 'iris' }
+  globe:  { kicker: 'One paper world · Every stop is part of the event', sub: 'Spin the wheel to travel between the pages.', enter: 'Spin the globe', glyph: '◍', style: 'iris' },
+
+  /* ---------- Spide Miles (Spider-Verse comic fest) ---------- */
+  spidey: { kicker: 'Codev presents · Earth-1610', title: 'AARAMBH 4.0', sub: "When will I know I'm ready? You won't. It's a leap of faith.", enter: 'Take the leap', mute: 'Leap in silence', glyph: '🕷', style: 'glitch', scramble: true }
 };

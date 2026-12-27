@@ -27,10 +27,15 @@
   /* rules that only work in the document, not in a shadow root */
   const GLOBAL_CSS = `@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 html.vt-warp::view-transition-old(root),html.vt-warp::view-transition-new(root){animation:none;mix-blend-mode:normal}
-html.vt-warp::view-transition-new(root){animation:vwRiftIn 1.05s cubic-bezier(.7,0,.2,1) both}
-html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
-@keyframes vwRiftIn{0%{clip-path:circle(0 at var(--wx,50%) var(--wy,50%));filter:hue-rotate(-70deg) saturate(2.2) contrast(1.3)}70%{filter:hue-rotate(-20deg) saturate(1.4)}100%{clip-path:circle(160vmax at var(--wx,50%) var(--wy,50%));filter:none}}
-@keyframes vwRiftOut{to{filter:blur(5px) hue-rotate(50deg) brightness(.7);transform:scale(1.05)}}`;
+html.vt-warp::view-transition-new(root){animation:vwRiftIn 1.4s cubic-bezier(.7,0,.2,1) both}
+html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.4s ease both}
+@keyframes vwRiftIn{0%{clip-path:circle(0 at var(--wx,50%) var(--wy,50%));filter:hue-rotate(-130deg) saturate(3.2) contrast(1.6) brightness(1.3)}45%{filter:hue-rotate(60deg) saturate(2) contrast(1.3)}75%{filter:hue-rotate(-15deg) saturate(1.3)}100%{clip-path:circle(160vmax at var(--wx,50%) var(--wy,50%));filter:none}}
+.vw-ring{position:fixed;z-index:2147483000;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;pointer-events:none;border:3px solid var(--rc,#f45b83);box-shadow:0 0 30px var(--rg,#e51d4d),inset 0 0 30px var(--rg,#e51d4d);view-transition-name:vw-ring;will-change:transform,opacity;animation:vwRing 1.2s cubic-bezier(.2,.7,.2,1) forwards}
+.vw-ring:after{content:'';position:absolute;inset:18px;border-radius:50%;border:2px solid var(--rp,#eee9df);opacity:.6}
+@keyframes vwRing{0%{transform:scale(.1);opacity:1}70%{opacity:.75}100%{transform:scale(9);opacity:0}}
+html.vt-warp::view-transition-group(vw-ring),html.vt-warp::view-transition-new(vw-ring),html.vt-warp::view-transition-old(vw-ring){animation:none}
+@media(prefers-reduced-motion:reduce){.vw-ring{display:none}}
+@keyframes vwRiftOut{to{filter:blur(10px) hue-rotate(110deg) brightness(.45) saturate(2);transform:scale(1.14) rotate(-1.5deg)}}`;
 
   const markup = () => `<div class="grain"></div><div class="curtain" aria-hidden="true"><i></i><i></i><div><b>✦</b>BOOTING REALITY · 48:00:00</div></div>
 <div class="progress" aria-hidden="true"></div><canvas id="sparks" aria-hidden="true"></canvas>
@@ -286,6 +291,13 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
         document.addEventListener('visibilitychange',()=>{if(document.hidden)running=false;else if(vis.size&&!running){running=true;requestAnimationFrame(draw)}},{signal:sig});
       } catch (err) { console.error(err); root.classList.remove('anim'); $('.curtain')?.remove(); }
 
+      /* ---- film grain: a 160px noise tile drawn once (a live SVG noise filter re-renders on every frame) ---- */
+      try {
+        const g=document.createElement('canvas');g.width=g.height=160;const gx=g.getContext('2d'),im=gx.createImageData(160,160);
+        for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=140}
+        gx.putImageData(im,0,0);$('.grain').style.backgroundImage=`url(${g.toDataURL()})`;
+      } catch (err) { console.error(err); }
+
       /* ---- reality warp ---- */
       try {
         const BASE={fd:'Big Shoulders',w:900,ds:.95,lhk:1.09};
@@ -380,10 +392,15 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
           if(a){const d=a.getBoundingClientRect().top-before;if(Math.abs(d)>.5)window.scrollTo({top:scrollY+d,behavior:'instant'})}}
         async function transition(fn,x,y){
           html.style.setProperty('--wx',x+'px');html.style.setProperty('--wy',y+'px');
-          const fl=document.createElement('div');fl.className='warp-flash';root.appendChild(fl);setTimeout(()=>fl.remove(),950);
-          if(document.startViewTransition){html.classList.add('vt-warp');try{await document.startViewTransition(()=>keepPlace(fn)).finished}catch(e){}html.classList.remove('vt-warp')}
-          else keepPlace(fn);
-          wobble($$('h1.in,h2.in').filter(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}),1100,40)}
+          const fl=document.createElement('div');fl.className='warp-flash';root.appendChild(fl);setTimeout(()=>fl.remove(),1250);
+          /* shockwave ring: lives outside the page, in its own transition layer, so the rift's mask doesn't clip it */
+          const burst=()=>{const cs=getComputedStyle(root),ring=document.createElement('div');ring.className='vw-ring';
+            ring.style.cssText=`left:${x}px;top:${y}px;--rc:${cs.getPropertyValue('--pink')};--rg:${cs.getPropertyValue('--red')};--rp:${cs.getPropertyValue('--paper')}`;
+            document.body.appendChild(ring);setTimeout(()=>ring.remove(),1300)};
+          $$('h1.in,h2.in').filter(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}).forEach(h=>glitch(h,20));
+          if(document.startViewTransition){html.classList.add('vt-warp');try{await document.startViewTransition(()=>{keepPlace(fn);burst()}).finished}catch(e){}html.classList.remove('vt-warp')}
+          else{keepPlace(fn);burst()}
+          wobble($$('h1.in,h2.in').filter(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}),1500,75)}
         async function shift(x=innerWidth/2,y=innerHeight/2,auto=false){
           if(busy)return;busy=true;if(!auto){warped=true;hint.classList.add('gone')}
           const pool=REALITIES.filter(r=>r!==last),r=pool[Math.random()*pool.length|0];last=r;
@@ -432,7 +449,7 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
       obs.forEach((o) => o.disconnect()); muts.forEach((o) => o.disconnect());
       gstyle.remove();
       html.classList.remove('vt-warp');
-      html.style.removeProperty('--wx'); html.style.removeProperty('--wy');
+      html.style.removeProperty('--wx'); html.style.removeProperty('--wy'); document.querySelectorAll('.vw-ring').forEach((n) => n.remove());
     };
   }
 

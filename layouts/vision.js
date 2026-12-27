@@ -14,7 +14,7 @@
    - reveals replay in both scroll directions (from above when scrolling up)
    - scroll-linked ticker, lean, parallax, progress bar; sparks, cursor
    - reality warp: hovering a heading glitches its letters through other
-     fonts; every 4–10 s (or on click / R) the page shifts into another
+     fonts; every 10–20 s (or on click / R) the page shifts into another
      reality's fonts, then restores Earth-616
 
    Everything it starts (listeners, timers, loops, observers, the
@@ -37,7 +37,7 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
 <div class="cursor" aria-hidden="true"></div><div class="cursor-dot" aria-hidden="true"></div>
 <header class="wrap topbar"><a class="brand" href="#home"><span class="sigil">✦</span> VISION × WANDA / HACK 01</a><nav class="nav" id="nav"><a class="active" href="#home">01 — Home</a><a href="#story">About</a><a href="#collection">Tracks</a><a href="#duo">How it works</a></nav><button class="menu" id="menu" aria-label="Toggle navigation">MENU +</button></header>
 <main>
-<section class="wrap hero" id="home"><div class="hero-copy"><div class="eyebrow">48-hour hackathon / Season 01</div><h1><span class="outline">VISION</span><span>× WANDA</span><span class="outline">REALITY</span></h1><p>Two forces, one weekend. Bring Vision’s logic and Wanda’s chaos, team up, and build something that rewrites reality in 48 hours.</p><div class="actions"><a class="btn" href="#duo">Register your team ↗</a><a class="text-link" href="#collection">Explore the tracks</a></div><div class="scroll-note">SCROLL TO ENTER THE HEX &nbsp; ↓</div></div><div class="hero-art"><img src="${IMG}scarlet-portrait.jpg" alt="Scarlet Witch surrounded by crimson and violet energy"><div class="orbit"></div><div class="float-label"><b>HEX / 48H</b>TEAMS: 2–4 MEMBERS<br>REGISTRATION: OPEN</div></div></section>
+<section class="wrap hero" id="home"><div class="hero-copy"><div class="eyebrow">48-hour hackathon / Season 01</div><h1><span class="outline">VISION</span><span>× WANDA</span><span class="outline">REALITY</span></h1><p>Two forces, one weekend. Bring Vision’s logic and Wanda’s chaos, team up, and build something that rewrites reality in 48 hours.</p><div class="actions"><a class="btn" href="#duo">Register your team ↗</a><a class="text-link" href="#collection">Explore the tracks</a></div><div class="scroll-note">SCROLL TO ENTER THE HEX &nbsp; ↓</div></div><div class="hero-art"><img src="${IMG}scarlet-portrait.jpg" alt="Scarlet Witch surrounded by crimson and violet energy"><div class="orbit"><i></i></div><div class="float-label"><b>HEX / 48H</b>TEAMS: 2–4 MEMBERS<br>REGISTRATION: OPEN</div></div></section>
 <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>48 hours <em>✦</em> 4 tracks <em>✦</em> Build <em>✦</em> Break <em>✦</em> Rewrite reality <em>✦</em> Mentors all night <em>✦</em> Demo day <em>✦</em></span><span>48 hours <em>✦</em> 4 tracks <em>✦</em> Build <em>✦</em> Break <em>✦</em> Rewrite reality <em>✦</em> Mentors all night <em>✦</em> Demo day <em>✦</em></span></div></div>
 <section class="split" id="story"><div class="wrap split-inner"><div class="split-visual"><img src="${IMG}scarlet-orbit.jpg" alt="Scarlet Witch casting cosmic magic"></div><div class="split-copy"><div class="eyebrow">Chapter 01 / The anomaly</div><h2>About the <span>Hack.</span></h2><p>Vision is built from logic; Wanda bends the rules of existence. This hackathon asks you to be both: engineer it properly, then imagine it wildly. First-timers and veterans are welcome. Form a team, pick a track and ship a working prototype before the clock runs out.</p><div class="facts"><div class="fact"><b>48</b><small>Hours of non-stop building</small></div><div class="fact"><b>04</b><small>Tracks to choose from</small></div><div class="fact"><b>2–4</b><small>Members per team</small></div><div class="fact"><b>01</b><small>Demo to change minds</small></div></div></div></div></section>
 <section class="collection" id="collection"><div class="wrap"><div class="section-head"><div><div class="micro">Choose your power / 04 tracks</div><h2>The <span>Tracks</span></h2></div><p>Every track is a power. Pick one, or combine two and break the rules on purpose.</p></div><div class="cards"><a class="card" href="#duo"><img src="${IMG}vision-quest.jpg" alt="Vision in a futuristic portrait"><div class="card-meta"><b>Mind Stone</b><span>AI · ML ↗</span></div></a><a class="card" href="#duo"><img src="${IMG}scarlet-tarot.jpg" alt="Scarlet Witch in a tarot-inspired illustration"><div class="card-meta"><b>Chaos Magic</b><span>GAMES · XR ↗</span></div></a><a class="card" href="#duo"><img src="${IMG}vision-awakening.jpg" alt="Vision surrounded by radiant energy"><div class="card-meta"><b>Synthezoid</b><span>HARDWARE · IOT ↗</span></div></a><a class="card" href="#duo"><img src="${IMG}vision-and-wanda.jpg" alt="Vision and Wanda together in a vintage painted portrait"><div class="card-meta"><b>Westview</b><span>SOCIAL IMPACT ↗</span></div></a></div></div></section>
@@ -120,20 +120,20 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
           else if(ch.nodeType===1&&ch.tagName!=='BR')walk(ch)})})(el);el.classList.add('split-h')}
         function splitWords(el){let n=0;el.innerHTML=el.textContent.split(/(\s+)/).map(p=>/^\s+$/.test(p)||!p?p:`<i class="wd" style="--i:${n++}">${p}</i>`).join('');el.classList.add('split-p')}
 
-        const h1=$('.hero h1');splitChars(h1);h1.style.setProperty('--base','.15s');
+        const h1=$('.hero h1');splitChars(h1);h1.style.setProperty('--base','.08s');
         $$('h2').forEach(splitChars);
-        $$('.hero-copy p,.split-copy p,.section-head p,.duo-copy p').forEach(p=>{splitWords(p);p.style.setProperty('--base',p.closest('.hero')?'.55s':'.2s')});
+        $$('.hero-copy p,.split-copy p,.section-head p,.duo-copy p').forEach(p=>{splitWords(p);p.style.setProperty('--base',p.closest('.hero')?'.35s':'.12s')});
 
         /* ---- reveal targets ---- */
         const R=(el,d=0)=>{el.dataset.r='';el.style.setProperty('--d',d+'s')};
         $$('.eyebrow,.micro').forEach(e=>{R(e);e.dataset.scr=''});
-        R($('.actions'),.8);R($('.scroll-note'),1.1);R($('.duo-copy .btn'),.5);
-        $$('.steps li').forEach((li,i)=>R(li,.3+i*.1));
-        $$('.fact').forEach((f,i)=>{R(f,.25+i*.12);const b=$('b',f);b.dataset.scr='.3';if(/^\d+$/.test(b.textContent))b.dataset.count=''});
-        $$('.footer>*').forEach((f,i)=>R(f,i*.12));
+        R($('.actions'),.5);R($('.scroll-note'),.7);R($('.duo-copy .btn'),.3);
+        $$('.steps li').forEach((li,i)=>R(li,.18+i*.07));
+        $$('.fact').forEach((f,i)=>{R(f,.15+i*.08);const b=$('b',f);b.dataset.scr='.2';if(/^\d+$/.test(b.textContent))b.dataset.count=''});
+        $$('.footer>*').forEach((f,i)=>R(f,i*.08));
         $$('.nav a').forEach((a,i)=>a.style.setProperty('--i',i+2));$('.menu').style.setProperty('--i',2);
-        $$('.card').forEach((c,i)=>{c.style.setProperty('--d',(i*.13)+'s');$('.card-meta span',c).dataset.scr='.9'});
-        $('.float-label b').dataset.scr='1.4';
+        $$('.card').forEach((c,i)=>{c.style.setProperty('--d',(i*.08)+'s');$('.card-meta span',c).dataset.scr='.55'});
+        $('.float-label b').dataset.scr='.8';
 
         /* ---- drawing frames, scan lines, image clips ---- */
         const NS='http://www.w3.org/2000/svg';
@@ -183,9 +183,9 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
            lifts. Without it, the page's own curtain opens and the intro follows. */
         window.setTimeout(()=>{
           if(html.classList.contains('gated')){$('.curtain')?.remove();
-            const mo=new MutationObserver(()=>{if(!html.classList.contains('gated')){mo.disconnect();setTimeout(start,350)}});
+            const mo=new MutationObserver(()=>{if(!html.classList.contains('gated')){mo.disconnect();setTimeout(start,150)}});
             mo.observe(html,{attributes:true,attributeFilter:['class']});muts.push(mo)}
-          else{root.classList.add('curtain-on');setTimeout(start,1050);setTimeout(()=>$('.curtain')?.remove(),2200)}},0);
+          else{root.classList.add('curtain-on');setTimeout(start,600);setTimeout(()=>$('.curtain')?.remove(),1300)}},0);
 
         /* ---- active nav ---- */
         const links=$$('.nav a');
@@ -196,9 +196,10 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
         const bar=$('.progress'),hero=$('.hero'),split=$('.split'),pars=$$('[data-par]');let ticking=false;
         function onScroll(){ticking=false;const y=scrollY,H=innerHeight,max=document.documentElement.scrollHeight-H;
           bar.style.transform=`scaleX(${max>0?y/max:0})`;
+          const sr=split.getBoundingClientRect(),pr=pars.map(img=>img.parentNode.getBoundingClientRect());
           if(y<H*1.5)hero.style.setProperty('--sy',y.toFixed(1));
-          const sr=split.getBoundingClientRect();if(sr.bottom>0&&sr.top<H)split.style.setProperty('--p',((sr.top+sr.height/2-H/2)/H).toFixed(3));
-          pars.forEach(img=>{const r=img.parentNode.getBoundingClientRect();if(r.bottom<0||r.top>H)return;
+          if(sr.bottom>0&&sr.top<H)split.style.setProperty('--p',((sr.top+sr.height/2-H/2)/H).toFixed(3));
+          pars.forEach((img,i)=>{const r=pr[i];if(r.bottom<0||r.top>H)return;
             const p=Math.max(-1,Math.min(1,(r.top+r.height/2-H/2)/H));img.style.translate=`0 ${(p*-45).toFixed(1)}px`})}
         addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
         addEventListener('resize',onScroll);onScroll();
@@ -293,14 +294,13 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
         svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;width:0;height:0';
         svg.innerHTML='<filter id="warp" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>';
         root.appendChild(svg);
-        const disp=svg.querySelector('feDisplacementMap'),turb=svg.querySelector('feTurbulence');
+        const disp=svg.querySelector('feDisplacementMap');
         let wobbleEnd=0;
         function wobble(els,dur=900,peak=34){
           els.forEach(e=>e.style.filter='url(#warp)');
           const st=performance.now();wobbleEnd=st+dur;
           (function f(t){const k=Math.min(1,(t-st)/dur);
             disp.setAttribute('scale',(peak*Math.sin(Math.PI*Math.min(1,k*1.4))*(1-k)).toFixed(1));
-            turb.setAttribute('baseFrequency',`${(.012+k*.01).toFixed(4)} ${(.06-k*.03).toFixed(4)}`);
             if(k<1)requestAnimationFrame(f);else if(performance.now()>=wobbleEnd-5){disp.setAttribute('scale','0');els.forEach(e=>e.style.filter='')}})(st)}
 
         /* letter glitch: each character flickers through other realities' fonts, widths locked so nothing reflows */
@@ -352,16 +352,16 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
         addEventListener('click',e=>{
           if(e.button!==0||html.classList.contains('gated')||e.composedPath().some(n=>n.matches&&n.matches('a,button,input,select,textarea,label,.card,.nav,.menu,#tbar,#gate')))return;
           if(String(getSelection())!=='')return;shift(e.clientX,e.clientY)});
-        /* continuous auto-cycle: a new warp every 4–10 s (random), counted from the end of the last one.
+        /* continuous auto-cycle: a new warp every 10–20 s (random), counted from the end of the last one.
            It waits while you are mid-scroll so text doesn't reflow under you, and pauses in background tabs. */
         let lastUserScroll=0;addEventListener('scroll',()=>lastUserScroll=performance.now(),{passive:true});
         const rand=(a,b)=>a+Math.random()*(b-a);
-        const scheduleAuto=(ms=rand(4000,10000))=>setTimeout(runAuto,ms);
+        const scheduleAuto=(ms=rand(10000,20000))=>setTimeout(runAuto,ms);
         async function runAuto(){
           if(document.hidden||busy||!root.classList.contains('ready')||html.classList.contains('gated')||(performance.now()-lastUserScroll<900&&!html.classList.contains('autoscrolling')))return scheduleAuto(1000);
           await shift(rand(.2,.8)*innerWidth,rand(.25,.75)*innerHeight,true);
           scheduleAuto()}
-        scheduleAuto(rand(4000,10000)+1500);
+        scheduleAuto(rand(10000,20000));
         addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!html.classList.contains('gated')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))shift()});
       } catch (err) { console.error(err); }
     }

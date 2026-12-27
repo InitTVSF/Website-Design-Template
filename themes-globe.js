@@ -29,6 +29,7 @@
     glyphs: ['◍'],
     fonts: F('family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600'),
     tex: 'none',
+    jazz: 'assets/globe/jazz.mp3', /* background jazz: your own file, loops and starts by itself */
     vars: {
       bg: '#25160F', bg2: '#180D08', fg: '#F4EADB', muted: '#CDB89D', acc: '#CF3723', accfg: '#FFFFFF', hi: '#F1E7D6',
       card: '#F1E7D6', cardfg: '#2B1A12', ink: '#180D08', line: 'rgba(244,234,219,.16)', artbg: '#180D08',

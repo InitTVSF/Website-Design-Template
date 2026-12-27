@@ -259,7 +259,6 @@ ${hashX(2, tags)}
 </footer>
 
 <div class="sk-dock" id="dock" role="group" aria-label="Soundtrack">
-  <button type="button" class="sk-play" id="dock-play" aria-pressed="false" aria-label="Play soundtrack">▶</button>
   <div class="sk-dock-txt"><b id="dock-era">ERA I · 1997</b><small id="dock-info">Sound off</small></div>
   <span class="sk-lvl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
 </div>`;
@@ -580,7 +579,8 @@ ${hashX(2, tags)}
         master = ctx.createGain(); master.gain.value = 0;
         analyser = ctx.createAnalyser(); analyser.fftSize = 1024; analyser.smoothingTimeConstant = 0.6;
         master.connect(analyser); analyser.connect(ctx.destination);
-        return ctx.resume();
+        /* autoplay: before any gesture resume() can hang, so give up quickly and let the next gesture retry */
+        return Promise.race([ctx.resume(), new Promise((_, no) => setTimeout(() => no(new Error('locked')), 400))]);
       };
 
       /* --- file mode: loop the era's segment, tape-stop on switches --- */
@@ -672,12 +672,9 @@ ${hashX(2, tags)}
       const fmt = (s) => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}.${Math.floor((s % 1) * 10)}`;
 
       const info = () => {
-        const d = $('dock-info'), b = $('dock-play'), vm = $('viz-mode'), vb = $('viz-bpm');
+        const d = $('dock-info'), vm = $('viz-mode'), vb = $('viz-bpm');
         if (!d) return;
         if (!playing) d.textContent = unsupported || fileOk === false ? 'No track found' : 'Sound off';
-        b.textContent = playing ? '❚❚' : '▶';
-        b.setAttribute('aria-pressed', String(playing));
-        b.setAttribute('aria-label', playing ? 'Pause soundtrack' : 'Play soundtrack');
         app.classList.toggle('sk-playing', playing);
         if (vm) vm.textContent = playing ? 'SIGNAL · TRACK' : 'SIGNAL · IDLE';
         if (vb) vb.textContent = playing ? `ERA ${['I', 'II', 'III'][era]}` : '— · —';
@@ -997,19 +994,17 @@ ${hashX(2, tags)}
       onWidth(() => { if (ready) size(); }, 180);
       offs.push(() => { cancelAnimationFrame(raf); clearTimeout(blinkT); clearTimeout(glitchT); beat.cut = beat.kick = null; });
     })();
-    on($('dock-play'), 'click', () => { haptic(10); audio.toggle(); });
-
     /* the gate's Enter click (or any first gesture after choosing sound) starts the soundtrack */
     const GEST = ['pointerdown', 'touchend', 'click', 'keydown'];
     const unbind = () => GEST.forEach((ev) => document.removeEventListener(ev, gesture, true));
     const gesture = (e) => {
       if (e.target.closest && e.target.closest('#dock, #tbar')) return;
-      if (store.get('ev-sound') !== '1') { unbind(); return; }
-      if (!audio.on()) audio.start();
+      if (!audio.on()) { audio.resume(); audio.start(); }
       else if (audio.running()) unbind();
       else audio.resume(); /* iOS: a later touchend/click may be what actually unlocks it */
     };
     GEST.forEach((ev) => document.addEventListener(ev, gesture, true));
+    audio.start(); /* autoplay: plays right away if the browser allows it, otherwise on the first gesture */
     offs.push(() => GEST.forEach((ev) => document.removeEventListener(ev, gesture, true)));
 
     /* ---------- section titles: old pixel font → new chunky font ---------- */

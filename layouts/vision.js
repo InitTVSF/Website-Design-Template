@@ -14,7 +14,7 @@
    - reveals replay in both scroll directions (from above when scrolling up)
    - scroll-linked ticker, lean, parallax, progress bar; sparks, cursor
    - reality warp: hovering a heading glitches its letters through other
-     fonts; every 10–20 s (or on click / R) the page shifts into another
+     fonts; every 4–5 movements (or on click / R) the page shifts, from the pointer, into another
      reality's fonts, then restores Earth-616
 
    Everything it starts (listeners, timers, loops, observers, the
@@ -34,7 +34,7 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
 
   const markup = () => `<div class="grain"></div><div class="curtain" aria-hidden="true"><i></i><i></i><div><b>✦</b>BOOTING REALITY · 48:00:00</div></div>
 <div class="progress" aria-hidden="true"></div><canvas id="sparks" aria-hidden="true"></canvas>
-<div class="cursor" aria-hidden="true"></div><div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"></div><div class="cursor-dot" aria-hidden="true"></div><div class="touch-mark" aria-hidden="true"></div>
 <header class="wrap topbar"><a class="brand" href="#home"><span class="sigil">✦</span> VISION × WANDA / HACK 01</a><nav class="nav" id="nav"><a class="active" href="#home">01 — Home</a><a href="#story">About</a><a href="#collection">Tracks</a><a href="#duo">How it works</a></nav><button class="menu" id="menu" aria-label="Toggle navigation">MENU +</button></header>
 <main>
 <section class="wrap hero" id="home"><div class="hero-copy"><div class="eyebrow">48-hour hackathon / Season 01</div><h1><span class="outline">VISION</span><span>× WANDA</span><span class="outline">REALITY</span></h1><p>Two forces, one weekend. Bring Vision’s logic and Wanda’s chaos, team up, and build something that rewrites reality in 48 hours.</p><div class="actions"><a class="btn" href="#duo">Register your team ↗</a><a class="text-link" href="#collection">Explore the tracks</a></div><div class="scroll-note">SCROLL TO ENTER THE HEX &nbsp; ↓</div></div><div class="hero-art"><img src="${IMG}scarlet-portrait.jpg" alt="Scarlet Witch surrounded by crimson and violet energy"><div class="orbit"><i></i></div><div class="float-label"><b>HEX / 48H</b>TEAMS: 2–4 MEMBERS<br>REGISTRATION: OPEN</div></div></section>
@@ -236,7 +236,7 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
             if(hr.bottom>0){art.style.transform=`perspective(1100px) rotateY(${tx*6}deg) rotateX(${-ty*5}deg)`;
               aImg.style.translate=`${tx*-16}px ${ty*-10}px`;orb.style.translate=`${tx*34}px ${ty*22}px`}
             cx+=(mouse.x-cx)*.18;cy+=(mouse.y-cy)*.18;
-            cur.style.transform=`translate(${cx}px,${cy}px)`;dot.style.transform=`translate(${mouse.x}px,${mouse.y}px)`;
+            cur.style.translate=`${cx}px ${cy}px`;dot.style.translate=`${mouse.x}px ${mouse.y}px`;
             requestAnimationFrame(loop)})();
           $$('.btn').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();
               b.style.translate=`${(e.clientX-r.left-r.width/2)*.3}px ${(e.clientY-r.top-r.height/2)*.4}px`});
@@ -245,6 +245,15 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
           $$('.card').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
               c.style.transform=`perspective(800px) rotateX(${(-y*10).toFixed(2)}deg) rotateY(${(x*12).toFixed(2)}deg) translateY(-8px)`});
             c.addEventListener('pointerleave',()=>c.style.transform='')});
+        } else {
+          /* touch screens: a theme-coloured marker sits under your finger, follows it, and stays at the
+             last spot you touched. Reality warps start from its centre. */
+          const mk=$('.touch-mark');
+          const put=(t)=>{mouse.x=t.clientX;mouse.y=t.clientY;mk.style.translate=`${t.clientX}px ${t.clientY}px`};
+          addEventListener('touchstart',e=>{if(html.classList.contains('gated')||!e.touches[0])return;put(e.touches[0]);mk.classList.add('on','down')},{passive:true});
+          addEventListener('touchmove',e=>{if(e.touches[0])put(e.touches[0])},{passive:true});
+          addEventListener('touchend',()=>mk.classList.remove('down'),{passive:true});
+          addEventListener('touchcancel',()=>mk.classList.remove('down'),{passive:true});
         }
 
         /* ---- spark field (runs only while hero or footer is on screen) ---- */
@@ -280,7 +289,34 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
           {id:'199999',fd:'Monoton',w:400,fb:'Syne',fm:'Major Mono Display'},
           {id:'2149',fd:'Bungee',w:400,fb:'Chakra Petch',fm:'VT323'}];
         const GLYPH_FONTS=['Unbounded','Orbitron','Rubik Glitch','Monoton','Bungee','VT323','Major Mono Display','Syne','Space Mono','Chakra Petch'];
-        const TINTS=['#e51d4d','#f45b83','#2ee6ff','#ffffff'];
+        const TINTS=['var(--red)','var(--pink)','#2ee6ff','#ffffff'];
+        /* colourways borrowed from the site's other themes; every warp pairs a font set with one of them */
+        const PALETTES=[
+          {name:'Sicko Mode',ink:'#0D0912',paper:'#F3ECDD',red:'#FF5A36',pink:'#FFD400'},
+          {name:'Spide Miles',ink:'#07070A',paper:'#F4F4F5',red:'#E11D48',pink:'#38BDF8'},
+          {name:'Doomsday',ink:'#0D100C',paper:'#E9E2CC',red:'#C9A45C',pink:'#8DB36A'},
+          {name:'Demon Slayer',ink:'#140E0F',paper:'#F2E9DA',red:'#D12A2A',pink:'#F2B632'},
+          {name:'Hyakki Hack',ink:'#15132B',paper:'#F2E6CC',red:'#E0452B',pink:'#F5B841'},
+          {name:'Code Escape',ink:'#151B1C',paper:'#E8E1D6',red:'#F2E52B',pink:'#F2E52B'},
+          {name:'Hanami Hack',ink:'#2A1E4A',paper:'#FFF4F6',red:'#F7B6C2',pink:'#FFB86B'},
+          {name:'Robo Rōnin',ink:'#1A2233',paper:'#E9ECF4',red:'#E8485A',pink:'#FF8A7A'},
+          {name:'Cipher Night',ink:'#1F2A4D',paper:'#F1E6D0',red:'#C7412F',pink:'#F2B39F'},
+          {name:'Paper Globe',ink:'#25160F',paper:'#F4EADB',red:'#CF3723',pink:'#F1E7D6'},
+          {name:'Ultron',ink:'#0A0A0B',paper:'#EDE6D6',red:'#E1141E',pink:'#E8C46A'}];
+        const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+        const mixC=(a,b,k)=>`color-mix(in srgb,${a} ${k}%,${b})`;
+        /* the rest of the page's colours follow from the four picked ones; a light accent gets dark text */
+        function paletteVars(pl){const light=lum(pl.red)>.35;return{
+          '--ink':pl.ink,'--paper':pl.paper,'--red':pl.red,'--pink':pl.pink,
+          '--wine':mixC(pl.red,'#000',light?45:55),'--violet':mixC(pl.pink,pl.ink,30),
+          '--muted':mixC(pl.paper,pl.ink,62),'--line':mixC(pl.paper,'transparent',22),
+          '--on':light?pl.ink:'#fff','--tint':light?mixC(pl.ink,pl.red,85):mixC(pl.pink,'#fff',22),'--tint2':light?mixC(pl.ink,pl.red,75):mixC(pl.pink,'#fff',32),
+          '--g1':light?mixC(pl.red,'#fff',82):mixC(pl.red,'#000',68),'--g3':light?mixC(pl.red,'#000',72):mixC(pl.red,pl.ink,45),
+          '--card2':mixC(pl.red,'#000',light?88:82),'--hot':mixC(pl.red,'#fff',75),
+          '--art1':pl.red,'--art2':mixC(pl.red,'#000',35),'--art3':pl.ink,
+          /* light accents are too faint as text on the light Tracks section: it gets a deeper shade */
+          '--red-deep':mixC(pl.red,pl.ink,45),'--pink-deep':mixC(pl.pink,pl.ink,50)}}
+        const PAL_KEYS=Object.keys(paletteVars(PALETTES[0]));
 
         /* size each reality's headline so it keeps the layout (measured against Big Shoulders) */
         const cv=document.createElement('canvas').getContext('2d');
@@ -318,13 +354,15 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
 
         /* whole-page reality shift */
         const hud=document.createElement('div');hud.className='warp-hud';hud.setAttribute('role','status');root.appendChild(hud);
-        const hint=document.createElement('div');hint.className='warp-hint';hint.innerHTML='<b>✦</b> Reality shifts on its own · click empty space <span class="k">or press R</span> to warp now';root.appendChild(hint);
-        let busy=false,last=null,warped=false;
+        const hint=document.createElement('div');hint.className='warp-hint';hint.innerHTML='<b>✦</b> Reality shifts as you move<span class="k"> · click empty space or press R to warp now</span>';root.appendChild(hint);
+        let busy=false,last=null,lastPal=null,warped=false;
         addEventListener('scroll',()=>hint.classList.toggle('gone',warped||scrollY>innerHeight*.6),{passive:true});
-        function setReality(r){
+        function setReality(r,pl){
           const s=root.style;
+          if(pl)Object.entries(paletteVars(pl)).forEach(([k,v])=>s.setProperty(k,v));else PAL_KEYS.forEach(k=>s.removeProperty(k));
           if(r){s.setProperty('--fd',`'${r.fd}', sans-serif`);s.setProperty('--fb',`'${r.fb}', sans-serif`);s.setProperty('--fm',`'${r.fm}', monospace`);s.setProperty('--ds',r.ds.toFixed(3));s.setProperty('--lhk',(r.lhk*BASE.lhk).toFixed(3));s.setProperty('--lsk',r.lsk.toFixed(2))}
           else['--fd','--fb','--fm','--ds','--lhk','--lsk'].forEach(p=>s.removeProperty(p));
+          root.classList.toggle('lightacc',!!pl&&lum(pl.red)>.35);
           root.classList.toggle('shifted',!!r)}
         /* keep your reading position: the new fonts resize every heading, so pin whatever block is at the
            top of the screen and scroll by however far it moved */
@@ -342,27 +380,42 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
         async function shift(x=innerWidth/2,y=innerHeight/2,auto=false){
           if(busy)return;busy=true;if(!auto){warped=true;hint.classList.add('gone')}
           const pool=REALITIES.filter(r=>r!==last),r=pool[Math.random()*pool.length|0];last=r;
-          await transition(()=>setReality(r),x,y);
-          for(let n=auto?2:3;n>0;n--){hud.innerHTML=`⟲ Reality <b>${r.id}</b> · restoring 616 in ${n}`;hud.classList.add('on');await new Promise(res=>setTimeout(res,1000))}
+          const pp=PALETTES.filter(q=>q!==lastPal),pl=pp[Math.random()*pp.length|0];lastPal=pl;
+          charge();
+          await transition(()=>setReality(r,pl),x,y);
+          for(let n=auto?2:3;n>0;n--){hud.innerHTML=`⟲ Reality <b>${r.id}</b> · ${pl.name} · 616 in ${n}`;hud.classList.add('on');await new Promise(res=>setTimeout(res,1000))}
           /* don't snap back mid-scroll either: the restore resizes the headings too */
           while(performance.now()-lastUserScroll<600&&!html.classList.contains('autoscrolling'))await new Promise(res=>setTimeout(res,200));
           hud.innerHTML='⟲ Restoring <b>Earth-616</b>';
           await transition(()=>setReality(null),x,y);
           hud.classList.remove('on');busy=false}
         addEventListener('click',e=>{
-          if(e.button!==0||html.classList.contains('gated')||e.composedPath().some(n=>n.matches&&n.matches('a,button,input,select,textarea,label,.card,.nav,.menu,#tbar,#gate')))return;
+          if(e.button!==0||e.pointerType==='touch'||html.classList.contains('gated')||e.composedPath().some(n=>n.matches&&n.matches('a,button,input,select,textarea,label,.card,.nav,.menu,#tbar,#gate')))return;
           if(String(getSelection())!=='')return;shift(e.clientX,e.clientY)});
-        /* continuous auto-cycle: a new warp every 10–20 s (random), counted from the end of the last one.
-           It waits while you are mid-scroll so text doesn't reflow under you, and pauses in background tabs. */
+        /* warps start from the pointer: the mouse cursor, or the marker under your finger */
+        const ptr={x:innerWidth/2,y:innerHeight*.45};
+        addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY},{passive:true});
+        addEventListener('touchstart',e=>{const t=e.touches[0];if(t){ptr.x=t.clientX;ptr.y=t.clientY}},{passive:true});
+        addEventListener('touchmove',e=>{const t=e.touches[0];if(t){ptr.x=t.clientX;ptr.y=t.clientY}},{passive:true});
+        const marks=[$('.cursor'),$('.touch-mark')].filter(Boolean);
+        function charge(){marks.forEach(m=>{m.classList.remove('charge');void m.offsetWidth;m.classList.add('charge');setTimeout(()=>m.classList.remove('charge'),800)})}
+        /* every 4 or 5 movements the page warps: a mouse sweep that comes to rest counts as one, and so
+           does each touch. It waits while the page is scrolling, so text doesn't reflow under you. */
         let lastUserScroll=0;addEventListener('scroll',()=>lastUserScroll=performance.now(),{passive:true});
-        const rand=(a,b)=>a+Math.random()*(b-a);
-        const scheduleAuto=(ms=rand(10000,20000))=>setTimeout(runAuto,ms);
-        async function runAuto(){
-          if(document.hidden||busy||!root.classList.contains('ready')||html.classList.contains('gated')||(performance.now()-lastUserScroll<900&&!html.classList.contains('autoscrolling')))return scheduleAuto(1000);
-          await shift(rand(.2,.8)*innerWidth,rand(.25,.75)*innerHeight,true);
-          scheduleAuto()}
-        scheduleAuto(rand(10000,20000));
-        addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!html.classList.contains('gated')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))shift()});
+        const need=()=>4+(Math.random()<.5?0:1);
+        let moves=0,goal=need(),pending=false,travel=0,lx=null,ly=null,restT=0;
+        function count(){
+          if(busy||pending||document.hidden||!root.classList.contains('ready')||html.classList.contains('gated'))return;
+          if(++moves<goal)return;
+          moves=0;goal=need();pending=true;fire()}
+        async function fire(){
+          while(document.hidden||(performance.now()-lastUserScroll<500&&!html.classList.contains('autoscrolling')))await new Promise(res=>setTimeout(res,150));
+          pending=false;await shift(ptr.x,ptr.y,true)}
+        addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
+          if(lx!=null)travel+=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;
+          clearTimeout(restT);restT=setTimeout(()=>{if(travel>=120)count();travel=0},220)},{passive:true});
+        addEventListener('touchstart',()=>count(),{passive:true});
+        addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!html.classList.contains('gated')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))shift(ptr.x,ptr.y)});
       } catch (err) { console.error(err); }
     }
 

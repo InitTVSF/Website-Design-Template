@@ -498,9 +498,29 @@
        the moment the screen is dismissed (its click is the gesture that allows sound). */
     open(false);
     const rootCls = document.documentElement.classList;
+    /* Start the clip inside the entry screen's own click / key event. iPhone Safari (and Low Power
+       Mode) only allow sound, or any playback, when play() runs during the tap itself; laptops and
+       Android remember the tap, which is why waiting for the screen to close worked there.
+       Window capture runs before app.js's gate handlers, while the screen is still up. */
+    const fromGate = (e) => {
+      if (cin.hidden || !vid.paused || !rootCls.contains('gated')) return;
+      let quiet;
+      if (e.type === 'click') {
+        const b = e.target.closest && e.target.closest('.gate-go, [data-gate-mute]');
+        if (!b) return;
+        quiet = b.matches('[data-gate-mute]');
+      } else if (e.key === 'Enter' || e.key === ' ') quiet = !!(document.activeElement && document.activeElement.matches('[data-gate-mute]'));
+      else if (e.key === 'Escape') quiet = true;
+      else return;
+      store.set('ev-sound', quiet ? '0' : '1');
+      play();
+    };
+    on(window, 'click', fromGate, true);
+    on(window, 'keydown', fromGate, true);
     later(() => {
       if (!rootCls.contains('gated')) { play(); return; }
-      const mo = new MutationObserver(() => { if (!rootCls.contains('gated')) { mo.disconnect(); if (!cin.hidden) { play(); $('cin-skip').focus({ preventScroll: true }); } } });
+      /* fallback: the screen closed some other way; start (if the tap didn't already) and focus the HUD */
+      const mo = new MutationObserver(() => { if (!rootCls.contains('gated')) { mo.disconnect(); if (!cin.hidden) { if (vid.paused) play(); $('cin-skip').focus({ preventScroll: true }); } } });
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
       offs.push(() => mo.disconnect());
     }, 0);

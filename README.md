@@ -24,7 +24,7 @@ A port of the Aarambh 4.0 Spider-Verse fest page ([Mk-D-01/Spide-Miles](https://
 - **Meet the spiders** (`meet-spiders.jpg`): six personas paired with `SITE.tracks` by position, each with its own palette (Spider-Noir is greyscale). Arrow keys move between tabs. *Join this track* preselects the track in the form.
 - **Timeline** (`poster-spiderman.jpg`) and **Bounty** (`poster-arms-crossed.jpg`): editorial poster and giant-word layouts.
 - **Spider-Pass:** live preview with a QR code (qrcodejs from cdnjs, with a drawn stand-in offline), PNG download and print (html2canvas, loaded on first use). It posts the same JSON as the other designs, plus `persona`.
-- **Media:** put `leap-of-faith.mp4` and `theme.mp3` in `assets/spidey/`. Both are git-ignored (see `assets/spidey/README.md`). Without them the cinema shows the leap quote and the theme bar has no sound button.
+- **Media:** `leap-of-faith.mp4` (720p, about 3.7 MB) and `theme.mp3` (96 kbps, about 1.9 MB) are committed in `assets/spidey/`, compressed from 15.6 MB in total (settings in `assets/spidey/README.md`). Without them the cinema shows the leap quote and the theme bar has no sound button.
 - **Edit:** personas, copy and image crops live in `themes-spide-miles.js`, markup and behaviour in `layouts/spide-miles.js`, and styles in `styles-spide-miles.css` (all under `.l-spide-miles`). Images in `assets/placeholder/spidey` are third-party art for internal review only. They were upscaled 4× with Real-ESRGAN (`realesrgan-x4plus-anime` for the animated art, `realesrgan-x4plus` for the renders) and capped at 2400 px. `hero-figure.jpg` is `poster-arms-crossed.jpg` with its baked-in dark-red lettering pushed to black.
 
 ### Vision × Wanda (`?theme=vision`)

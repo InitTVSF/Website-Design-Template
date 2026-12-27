@@ -346,7 +346,7 @@
         <div class="gate-load" aria-hidden="true"><i></i></div>
         <div class="gate-acts">
           <button class="btn gate-go" type="button">${esc(cfg.enter)}</button>
-          ${hasSound ? `<button class="gate-mute mono" type="button" data-gate-mute>${esc(cfg.mute)}</button>` : ''}
+          ${hasSound && !device.mobile ? `<button class="gate-mute mono" type="button" data-gate-mute>${esc(cfg.mute)}</button>` : ''}
         </div>
         <p class="mono gate-hint">${esc(cfg.hint)}</p>
       </div>`;
@@ -422,6 +422,44 @@
     };
     window.addEventListener('keydown', key, true);
   }
+
+  /* ---------- background preload of every design ----------
+     Once the page has loaded, fetch the other designs' images, Latin font files and any extra files
+     a layout lists (LAYOUTS[k].prefetch), nearest designs in bar order first, a few at a time.
+     Videos and music are left out. Skipped under Data Saver / 2G. */
+  function preloadDesigns() {
+    if (device.saveData) return;
+    const seen = new Set(), jobs = [];
+    const add = (url, run) => { if (url && !seen.has(url)) { seen.add(url); jobs.push(() => run(url).catch(() => {})); } };
+    const media = /\.(mp4|webm|mov|m4v|mp3|m4a|ogg|wav)(\?|$)/i, pic = /\.(jpe?g|png|webp|avif|gif|svg)(\?|$)/i;
+    const pics = (o, out = []) => {
+      if (typeof o === 'string') { if (pic.test(o) && !media.test(o)) out.push(o); }
+      else if (o && typeof o === 'object') Object.values(o).forEach((v) => pics(v, out));
+      return out;
+    };
+    const get = (u) => fetch(u, { mode: new URL(u, location.href).origin === location.origin ? 'same-origin' : 'no-cors' });
+    /* Google Fonts: the CSS lists one file per script subset; take the Latin ones, which every design's text uses */
+    const font = (u) => fetch(u, { mode: 'cors' }).then((r) => r.text()).then((css) => {
+      const files = [...css.matchAll(/\/\*\s*latin\s*\*\/[^}]*?url\(([^)]+\.woff2)\)/g)].map((m) => m[1]);
+      return Promise.all(files.filter((f) => !seen.has(f) && seen.add(f)).map((f) => fetch(f, { mode: 'cors' }))); /* designs share some fonts */
+    });
+    const i0 = TH.indexOf(theme);
+    const order = TH.map((t, i) => [t, Math.min(Math.abs(i - i0), TH.length - Math.abs(i - i0))]).sort((a, b) => a[1] - b[1]).map(([t]) => t);
+    order.forEach((t) => {
+      add(t.fonts, font);
+      ((LAYOUTS[t.layout || 'type1'] || {}).prefetch || []).forEach((u) => add(u, get));
+      pics([t.images, t.media, t.globe]).forEach((u) => add(u, get));
+    });
+    let next = 0;
+    const worker = () => (next < jobs.length ? jobs[next++]().then(worker) : null);
+    for (let k = 0; k < 4; k++) worker(); /* four downloads at a time */
+  }
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
+  const startPreload = () => setTimeout(() => idle(preloadDesigns, { timeout: 3000 }), 1500);
+  if (document.readyState === 'complete') startPreload(); else window.addEventListener('load', startPreload, { once: true });
+
+  /* phones: sound on by default (it still starts only after the first tap, as browsers require) */
+  if (device.mobile && store.get('ev-sound') === null) store.set('ev-sound', '1');
 
   setTheme(theme, { silent: !params.get('theme') });
   openGate();

@@ -91,6 +91,17 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
       const a = e.target.closest('a[href^="#"]'); if (!a) return;
       const el = sr.getElementById(a.getAttribute('href').slice(1)); if (!el) return;
       e.preventDefault(); el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      /* a reality warp resizes every heading, so if one lands mid-scroll the target moves:
+         once the scroll settles, re-aim (up to 3 times) */
+      let tries = 0, st = 0;
+      const check = () => {
+        const off = el.getBoundingClientRect().top, atEnd = scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
+        if (Math.abs(off) > 2 && !(off > 0 && atEnd) && ++tries < 4) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+        else window.removeEventListener('scroll', settle);
+      };
+      const settle = () => { clearTimeout(st); st = setTimeout(check, 180); };
+      window.addEventListener('scroll', settle, { passive: true, signal: sig });
+      settle();
     });
 
     if (!reduce) {
@@ -315,17 +326,26 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
           if(r){s.setProperty('--fd',`'${r.fd}', sans-serif`);s.setProperty('--fb',`'${r.fb}', sans-serif`);s.setProperty('--fm',`'${r.fm}', monospace`);s.setProperty('--ds',r.ds.toFixed(3));s.setProperty('--lhk',(r.lhk*BASE.lhk).toFixed(3));s.setProperty('--lsk',r.lsk.toFixed(2))}
           else['--fd','--fb','--fm','--ds','--lhk','--lsk'].forEach(p=>s.removeProperty(p));
           root.classList.toggle('shifted',!!r)}
+        /* keep your reading position: the new fonts resize every heading, so pin whatever block is at the
+           top of the screen and scroll by however far it moved */
+        const ANCHORS='.hero-copy>*,.hero-art,.ticker,.split-visual,.split-copy>*,.section-head,.card,.duo-image,.duo-copy>*,.footer';
+        function keepPlace(fn){
+          const a=$$(ANCHORS).find(e=>e.getBoundingClientRect().bottom>0),before=a&&a.getBoundingClientRect().top;
+          fn();
+          if(a){const d=a.getBoundingClientRect().top-before;if(Math.abs(d)>.5)window.scrollTo({top:scrollY+d,behavior:'instant'})}}
         async function transition(fn,x,y){
           html.style.setProperty('--wx',x+'px');html.style.setProperty('--wy',y+'px');
           const fl=document.createElement('div');fl.className='warp-flash';root.appendChild(fl);setTimeout(()=>fl.remove(),950);
-          if(document.startViewTransition){html.classList.add('vt-warp');try{await document.startViewTransition(fn).finished}catch(e){}html.classList.remove('vt-warp')}
-          else fn();
+          if(document.startViewTransition){html.classList.add('vt-warp');try{await document.startViewTransition(()=>keepPlace(fn)).finished}catch(e){}html.classList.remove('vt-warp')}
+          else keepPlace(fn);
           wobble($$('h1.in,h2.in').filter(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}),1100,40)}
         async function shift(x=innerWidth/2,y=innerHeight/2,auto=false){
           if(busy)return;busy=true;if(!auto){warped=true;hint.classList.add('gone')}
           const pool=REALITIES.filter(r=>r!==last),r=pool[Math.random()*pool.length|0];last=r;
           await transition(()=>setReality(r),x,y);
           for(let n=auto?2:3;n>0;n--){hud.innerHTML=`⟲ Reality <b>${r.id}</b> · restoring 616 in ${n}`;hud.classList.add('on');await new Promise(res=>setTimeout(res,1000))}
+          /* don't snap back mid-scroll either: the restore resizes the headings too */
+          while(performance.now()-lastUserScroll<600&&!html.classList.contains('autoscrolling'))await new Promise(res=>setTimeout(res,200));
           hud.innerHTML='⟲ Restoring <b>Earth-616</b>';
           await transition(()=>setReality(null),x,y);
           hud.classList.remove('on');busy=false}
@@ -357,5 +377,7 @@ html.vt-warp::view-transition-old(root){animation:vwRiftOut 1.05s ease both}
   }
 
   window.LAYOUTS = window.LAYOUTS || {};
-  window.LAYOUTS[KEY] = { label: 'Vision × Wanda', type: 'Type 2', name: 'Vision × Wanda hackathon page: ink-sketch image reveals, reversible scroll motion, reality warp', render, mount };
+  /* fetched in the background by app.js so switching to this design is instant */
+  const prefetch = ['styles-vision.css', ...['scarlet-portrait', 'scarlet-orbit', 'vision-quest', 'scarlet-tarot', 'vision-awakening', 'vision-and-wanda', 'editorial-duo'].map((n) => IMG + n + '.jpg')];
+  window.LAYOUTS[KEY] = { label: 'Vision × Wanda', type: 'Type 2', name: 'Vision × Wanda hackathon page: ink-sketch image reveals, reversible scroll motion, reality warp', prefetch, render, mount };
 })();

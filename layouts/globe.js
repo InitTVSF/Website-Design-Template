@@ -524,6 +524,16 @@
     if (document.fonts) document.fonts.ready.then(() => alive && draw());
 
     layout(); show(mod(Math.round(pos), N)); kick();
+
+    /* background jazz: tries to start at once; if the browser blocks autoplay, the first tap/key starts it */
+    const jazz = t.jazz ? new Audio(t.jazz) : null;
+    const GEST = ['pointerdown', 'touchend', 'click', 'keydown'];
+    const unlock = () => { if (!jazz) return; jazz.play().then(() => GEST.forEach((e) => document.removeEventListener(e, unlock, true))).catch(() => {}); };
+    if (jazz) {
+      jazz.loop = true; jazz.volume = 0.5; jazz.preload = 'auto';
+      GEST.forEach((e) => document.addEventListener(e, unlock, true));
+      unlock();
+    }
     const isos = [...new Set(ST.map((s) => s.iso))];
     data(isos, (p) => { if (alive) $('gb-load').textContent = `Folding the paper globe… ${p}%`; })
       .then((g) => { if (!alive) return; G = g; ready = true; $('gb-load').hidden = true; go(start); })
@@ -533,6 +543,8 @@
       alive = false; cancelAnimationFrame(raf); clearInterval(timer); ro.disconnect(); mio.disconnect();
       root.removeEventListener('click', onClick);
       removeEventListener('hashchange', onHash); removeEventListener('resize', onResize);
+      GEST.forEach((e) => document.removeEventListener(e, unlock, true));
+      if (jazz) { jazz.pause(); jazz.removeAttribute('src'); jazz.load(); }
     };
   }
 
